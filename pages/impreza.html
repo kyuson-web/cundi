@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>subaru · impreza</title>
+<meta name="description" content="A Subaru Impreza WRX STI by lubomircenovsky - CC BY-SA 3.0 - converted to a plain glTF, parked on an early-morning country road.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d12'/%3E%3Cpath d='M4 20h24v3H4z' fill='%23e8ecf2'/%3E%3Cpath d='M7 19l3-6h11l4 6z' fill='%23e8ecf2'/%3E%3Ccircle cx='10' cy='23' r='3' fill='%23222'/%3E%3Ccircle cx='23' cy='23' r='3' fill='%23222'/%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#0b0d12;overflow:hidden;touch-action:none;font-family:ui-monospace,Menlo,Consolas,monospace;color:#e8ecf2}
+canvas#c{display:block;width:100vw;height:100vh}
+
+.hdr{position:fixed;top:0;left:0;right:0;padding:clamp(16px,3.2vh,34px) clamp(16px,4vw,48px) 60px;pointer-events:none;z-index:10;user-select:none;background:linear-gradient(180deg,rgba(6,8,12,.72) 0%,transparent 78%)}
+.hdr .title{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(24px,5vw,52px);line-height:.95;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.hdr .title em{font-style:normal;color:#ffb020}
+.hdr .kicker{font:9px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.24em;opacity:.62;margin-top:9px}
+
+.cams{position:fixed;top:clamp(16px,3.2vh,34px);right:clamp(14px,3vw,44px);z-index:16;display:flex;gap:6px}
+.cams button{font:8.5px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#c7d2e2;background:rgba(12,16,24,.8);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:9px 11px;cursor:pointer;transition:.16s;backdrop-filter:blur(8px)}
+.cams button:hover{border-color:#ffb020;color:#fff}
+.cams button.on{background:#ffb020;border-color:#ffb020;color:#0b0d12;font-weight:700}
+
+.hud{display:none}
+.src{font:8px/1.7 ui-monospace,monospace;letter-spacing:.05em;opacity:.34;max-width:min(56vw,430px);margin-top:11px;text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
+.err{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(70,10,14,.95);color:#fff;padding:10px 16px;font:11px ui-monospace,monospace;border-radius:2px;display:none;z-index:30;border:1px solid rgba(255,120,130,.4)}
+@media (max-width:720px){.src{display:none}.cams button{padding:8px 8px;font-size:8px}}
+</style>
+<!-- seo:injected -->
+<meta name="description" content="A Subaru Impreza WRX STI (CC BY-SA) in a plain glTF viewer — a study of the asset, orbit controls and neutral studio lighting.">
+<link rel="canonical" href="https://cundi.neocities.org/test2">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="cundi">
+<meta property="og:title" content="subaru · impreza">
+<meta property="og:description" content="A Subaru Impreza WRX STI (CC BY-SA) in a plain glTF viewer — a study of the asset, orbit controls and neutral studio lighting.">
+<meta property="og:url" content="https://cundi.neocities.org/test2">
+<meta property="og:image" content="https://cundi.neocities.org/thumbs/impreza.webp">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="subaru · impreza">
+<meta name="twitter:description" content="A Subaru Impreza WRX STI (CC BY-SA) in a plain glTF viewer — a study of the asset, orbit controls and neutral studio lighting.">
+<meta name="twitter:image" content="https://cundi.neocities.org/thumbs/impreza.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"subaru · impreza","description":"A Subaru Impreza WRX STI (CC BY-SA) in a plain glTF viewer — a study of the asset, orbit controls and neutral studio lighting.","url":"https://cundi.neocities.org/test2","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"cundi","url":"https://cundi.neocities.org/"},"creator":{"@type":"Person","name":"Andrew C","url":"https://cundi.neocities.org/"},"image":"https://cundi.neocities.org/thumbs/impreza.webp"}</script>
+<!-- goatcounter: count.js inlined (ISC, goatcounter.com) so the page keeps zero third-party resources -->
+<script data-goatcounter="https://cundi.goatcounter.com/count">// GoatCounter: https://www.goatcounter.com
+// This file is released under the ISC license: https://opensource.org/licenses/ISC
+;(function() {
+	'use strict';
+
+	window.goatcounter = window.goatcounter || {}
+
+	// Load settings from data-goatcounter-settings.
+	var s = document.querySelector('script[data-goatcounter]')
+	if (s && s.dataset.goatcounterSettings) {
+		try         { var set = JSON.parse(s.dataset.goatcounterSettings) }
+		catch (err) { console.error('invalid JSON in data-goatcounter-settings: ' + err) }
+		for (var k in set)
+			if (['no_onload', 'no_events', 'allow_local', 'allow_frame', 'path', 'title', 'referrer', 'event'].indexOf(k) > -1)
+				window.goatcounter[k] = set[k]
+	}
+
+	var enc = encodeURIComponent
+
+	// Get all data we're going to send off to the counter endpoint.
+	window.goatcounter.get_data = function(vars) {
+		vars = vars || {}
+		var data = {
+			p: (vars.path     === undefined ? goatcounter.path     : vars.path),
+			r: (vars.referrer === undefined ? goatcounter.referrer : vars.referrer),
+			t: (vars.title    === undefined ? goatcounter.title    : vars.title),
+			e: !!(vars.event || goatcounter.event),
+			s: window.screen.width,
+			b: is_bot(),
+			q: location.search,
+		}
+
+		var rcb, pcb, tcb  // Save callbacks to apply later.
+		if (typeof(data.r) === 'function') rcb = data.r
+		if (typeof(data.t) === 'function') tcb = data.t
+		if (typeof(data.p) === 'function') pcb = data.p
+
+		if (is_empty(data.r)) data.r = document.referrer
+		if (is_empty(data.t)) data.t = document.title
+		if (is_empty(data.p)) data.p = get_path()
+		if (vars.no_session) data.ns = (typeof(vars.no_session) === 'function' ? vars.no_session(false) : vars.no_session)
+
+		if (rcb) data.r = rcb(data.r)
+		if (tcb) data.t = tcb(data.t)
+		if (pcb) data.p = pcb(data.p)
+		return data
+	}
+
+	// Check if a value is "empty" for the purpose of get_data().
+	var is_empty = function(v) { return v === null || v === undefined || typeof(v) === 'function' }
+
+	// See if this looks like a bot; there is some additional filtering on the
+	// backend, but these properties can't be fetched from there.
+	var is_bot = function() {
+		// Headless browsers are probably a bot.
+		var w = window, d = document
+		if (w.callPhantom || w._phantom || w.phantom)
+			return 150
+		if (w.__nightmare)
+			return 151
+		if (d.__selenium_unwrapped || d.__webdriver_evaluate || d.__driver_evaluate)
+			return 152
+		if (navigator.webdriver)
+			return 153
+		return 0
+	}
+
+	// Object to urlencoded string, starting with a ?.
+	var urlencode = function(obj) {
+		var p = []
+		for (var k in obj)
+			if (obj[k] !== '' && obj[k] !== null && obj[k] !== undefined && obj[k] !== false)
+				p.push(enc(k) + '=' + enc(obj[k]))
+		return '?' + p.join('&')
+	}
+
+	// Show a warning in the console.
+	var warn = function(msg) {
+		if (console && 'warn' in console)
+			console.warn('goatcounter: ' + msg)
+	}
+
+	// Get the endpoint to send requests to.
+	var get_endpoint = function() {
+		var s = document.querySelector('script[data-goatcounter]')
+		return (s && s.dataset.goatcounter) ? s.dataset.goatcounter : goatcounter.endpoint
+	}
+
+	// Get current path.
+	var get_path = function() {
+		var loc = location,
+			c = document.querySelector('link[rel="canonical"][href]')
+		if (c) {  // May be relative or point to different domain.
+			var a = document.createElement('a')
+			a.href = c.href
+			if (a.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, ''))
+				loc = a
+		}
+		return (loc.pathname + loc.search) || '/'
+	}
+
+	// Run function after DOM is loaded.
+	var on_load = function(f) {
+		if (document.body === null)
+			document.addEventListener('DOMContentLoaded', function() { f() }, false)
+		else
+			f()
+	}
+
+	// Filter some requests that we (probably) don't want to count.
+	window.goatcounter.filter = function() {
+		if ('visibilityState' in document && document.visibilityState === 'prerender')
+			return 'visibilityState'
+		if (!goatcounter.allow_frame && location !== parent.location)
+			return 'frame'
+		if (!goatcounter.allow_local && location.hostname.match(/(localhost$|^127\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\.|^192\.168\.|^0\.0\.0\.0$)/))
+			return 'localhost'
+		if (!goatcounter.allow_local && location.protocol === 'file:')
+			return 'localfile'
+		if (localStorage && localStorage.getItem('skipgc') === 't')
+			return 'disabled with #toggle-goatcounter'
+		return false
+	}
+
+	// Get URL to send to GoatCounter.
+	window.goatcounter.url = function(vars) {
+		var data = window.goatcounter.get_data(vars || {})
+		if (data.p === null)  // null from user callback.
+			return
+		data.rnd = Math.random().toString(36).substr(2, 5)  // Browsers don't always listen to Cache-Control.
+
+		var endpoint = get_endpoint()
+		if (!endpoint)
+			return warn('no endpoint found')
+
+		return endpoint + urlencode(data)
+	}
+
+	// Count a hit.
+	window.goatcounter.count = function(vars) {
+		var f = goatcounter.filter()
+		if (f)
+			return warn('not counting because of: ' + f)
+		var url = goatcounter.url(vars)
+		if (!url)
+			return warn('not counting because path callback returned null')
+
+		if (!navigator || !navigator.sendBeacon || !navigator.sendBeacon(url)) {
+			// This mostly fails due to being blocked by CSP; try again with an
+			// image-based fallback.
+			var img = document.createElement('img')
+			img.src = url
+			img.style.position = 'absolute'  // Affect layout less.
+			img.style.bottom = '0px'
+			img.style.width = '1px'
+			img.style.height = '1px'
+			img.loading = 'eager'
+			img.setAttribute('alt', '')
+			img.setAttribute('aria-hidden', 'true')
+
+			var rm = function() { if (img && img.parentNode) img.parentNode.removeChild(img) }
+			img.addEventListener('load', rm, false)
+			document.body.appendChild(img)
+		}
+	}
+
+	// Get a query parameter.
+	window.goatcounter.get_query = function(name) {
+		var s = location.search.substr(1).split('&')
+		for (var i = 0; i < s.length; i++)
+			if (s[i].toLowerCase().indexOf(name.toLowerCase() + '=') === 0)
+				return s[i].substr(name.length + 1)
+	}
+
+	// Track click events.
+	window.goatcounter.bind_events = function() {
+		if (!document.querySelectorAll)  // Just in case someone uses an ancient browser.
+			return
+
+		var send = function(elem) {
+			return function() {
+				goatcounter.count({
+					event:      true,
+					path:       (elem.dataset.goatcounterClick || elem.name || elem.id || ''),
+					title:      (elem.dataset.goatcounterTitle || elem.title || (elem.innerHTML || '').substr(0, 200) || ''),
+					referrer:   (elem.dataset.goatcounterReferrer || elem.dataset.goatcounterReferral || ''),
+					no_session: ['1', 't', 'true'].indexOf((elem.dataset.goatcounterNoSession || '').toLowerCase()) !== -1,
+				})
+			}
+		}
+
+		Array.prototype.slice.call(document.querySelectorAll("*[data-goatcounter-click]")).forEach(function(elem) {
+			if (elem.dataset.goatcounterBound)
+				return
+			var f = send(elem)
+			elem.addEventListener('click', f, false)
+			elem.addEventListener('auxclick', f, false)  // Middle click.
+			elem.dataset.goatcounterBound = 'true'
+		})
+	}
+
+	// Add a "visitor counter" frame or image.
+	window.goatcounter.visit_count = function(opt) {
+		on_load(function() {
+			opt        = opt        || {}
+			opt.type   = opt.type   || 'html'
+			opt.append = opt.append || 'body'
+			opt.path   = opt.path   || get_path()
+			opt.attr   = opt.attr   || {width: '200', height: (opt.no_branding ? '60' : '80')}
+
+			opt.attr['src'] = get_endpoint() + 'er/' + enc(opt.path) + '.' + enc(opt.type) + '?'
+			if (opt.no_branding) opt.attr['src'] += '&no_branding=1'
+			if (opt.style)       opt.attr['src'] += '&style=' + enc(opt.style)
+			if (opt.start)       opt.attr['src'] += '&start=' + enc(opt.start)
+			if (opt.end)         opt.attr['src'] += '&end='   + enc(opt.end)
+
+			var tag = {png: 'img', svg: 'img', html: 'iframe'}[opt.type]
+			if (!tag)
+				return warn('visit_count: unknown type: ' + opt.type)
+
+			if (opt.type === 'html') {
+				opt.attr['frameborder'] = '0'
+				opt.attr['scrolling']   = 'no'
+			}
+
+			var d = document.createElement(tag)
+			for (var k in opt.attr)
+				d.setAttribute(k, opt.attr[k])
+
+			var p = document.querySelector(opt.append)
+			if (!p)
+				return warn('visit_count: element to append to not found: ' + opt.append)
+			p.appendChild(d)
+		})
+	}
+
+	// Make it easy to skip your own views.
+	if (location.hash === '#toggle-goatcounter') {
+		if (localStorage.getItem('skipgc') === 't') {
+			localStorage.removeItem('skipgc', 't')
+			alert('GoatCounter tracking is now ENABLED in this browser.')
+		}
+		else {
+			localStorage.setItem('skipgc', 't')
+			alert('GoatCounter tracking is now DISABLED in this browser until ' + location + ' is loaded again.')
+		}
+	}
+
+	if (!goatcounter.no_onload)
+		on_load(function() {
+			// 1. Page is visible, count request.
+			// 2. Page is not yet visible; wait until it switches to 'visible' and count.
+			// See #487
+			if (!('visibilityState' in document) || document.visibilityState === 'visible')
+				goatcounter.count()
+			else {
+				var f = function(e) {
+					if (document.visibilityState !== 'visible')
+						return
+					document.removeEventListener('visibilitychange', f)
+					goatcounter.count()
+				}
+				document.addEventListener('visibilitychange', f)
+			}
+
+			if (!goatcounter.no_events)
+				goatcounter.bind_events()
+		})
+})();
+</script>
+</head>
+<body><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Subaru Impreza WRX STI — model study</h1>
+<canvas id="c"></canvas>
+
+<header class="hdr">
+  <div class="title">subaru · <em>impreza</em></div>
+  <div class="kicker">wrx sti · cc by-sa 3.0 · early morning country road</div>
+  <div class="src">
+    model: "Subaru Impreza WRX STI" by lubomircenovsky — CC BY-SA 3.0 — blendswap.com/blends/view/47523 — assets/impreza.glb<br>
+    scene: "Early Morning on a Country Road" by BMF — CC0 (public domain) — blendswap.com/blends/view/49243 — assets/scene/country_road.glb — assets/scene/COUNTRY_ROAD_LICENSE.txt
+  </div>
+</header>
+
+<div class="cams">
+  <button data-cam="0" class="on">3/4</button>
+  <button data-cam="1">SIDE</button>
+  <button data-cam="2">REAR</button>
+  <button data-cam="3">TOP</button>
+  <button data-cam="4" title="drive the Subaru forward down the fenced path">FWD</button>
+</div>
+
+
+<div class="hud">
+  <div class="spec">
+    <div class="lbl">spec</div>
+    length <b>2.324</b> m · width <b>1.052</b> m · height <b>0.798</b> m<br>
+    wheelbase <b>1.379</b> m · wheel <b>373</b> mm
+  </div>
+  <div class="right">
+    <div class="big" id="tris">—</div>
+    <div class="dim" id="stats">loading the model…</div>
+    <div class="dim">parked between the wires · the bench runs into a painted dawn</div>
+  </div>
+</div>
+
+<div class="err" id="err"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+window.__RALLY__ = { ready: false, tris: 0, draws: 0, meshes: 0, cam: 0 };
+window.__RALLY__.THREE = THREE;   // the probes measure the scene with it
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+window.__RALLY__.scene = scene;
+// the backdrop colour is MEASURED from the scene's own painted sky, so the
+// far edge of the diorama dissolves into it instead of ending in a void
+scene.background = new THREE.Color(0x8996a8);
+// a little haze on the far treeline; the painted sky itself is left unfogged
+scene.fog = new THREE.Fog(0x8996a8, 5, 18);   // hazes the diorama's cut edges away
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 400);
+window.__RALLY__.camera = camera;
+camera.position.set(-4.0, 1.65, 2.4);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 3.2;
+controls.maxDistance = 26;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.set(0, 0.55, 0);
+
+// ---- light rig: measured from the scene's own two suns --------------------
+// the .blend had a key sun at 3.0 and a 0.3 backlight; their directions are
+// rotated with the scene, so the light agrees with the baked shadows
+scene.add(new THREE.HemisphereLight(0xa8bcd8, 0x4e4a30, 1.35));   // fill for the backlit canopy
+const sun = new THREE.DirectionalLight(0xffc98a, 2.8);
+sun.position.set(-18.88, 9.04, -21.50);    // travel dir (0.629, -0.301, 0.717)
+scene.add(sun);
+const back = new THREE.DirectionalLight(0x9fb6d6, 0.45);
+back.position.set(21.70, 10.97, 17.57);    // travel dir (-0.723, -0.366, -0.586)
+scene.add(back);
+
+// ---- the scene: "Early Morning on a Country Road" by BMF -------------------
+// CC0 (public domain), BlendSwap blend 49243. One GLB carries the whole
+// environment: the rutted lane, the verge, the fence, the trees and the
+// painted morning sky behind them. It replaces the old stage entirely -
+// there is no road ribbon, no plain and no sky dome any more.
+const ENV_URL = '/assets/scene/country_road.glb?v=2';
+const envRoot = new THREE.Group();
+scene.add(envRoot);
+let envReady = false, groundMesh = null, envTris = 0, envMeshes = 0;
+const clock = new THREE.Clock();
+let frameDt = 0;
+const WHEEL_R = 0.3395;               // wheel radius (679 mm diameter)
+// The car now sits BETWEEN the two wire fences on the levelled bench.
+// The export rolled the corridor's cross-slope flat; the track still falls
+// ~6% downhill along +X, so the car noses down with it.
+const CAR_SCALE = 0.55;               // fits the ~1.4 m gap between the wires
+const CAR_X = -3.60, CAR_Z = 2.60;    // the bench, between the fences
+const CAR_YAW = 2.0 * Math.PI / 180;  // slight turn to follow the corridor
+const CAR_PITCH = -5.9 * Math.PI / 180;
+const CAMBER_GAIN_DEG_PER_M = 40;
+let autoSteer = 0, rollAlpha = 0, latG = 0, aLat = 0, bodyRollDeg = 0;
+let speedMps = 0;
+let carBody = null, bodyPivot = null, bodyUpRest = null;
+let shellInRoot = null, shellInPivot = null, pivotLocked = false;
+let parkedPos = null;
+let carHeadYaw = 0, carHeadX = 1, carHeadZ = 0;
+const qBodyRoll = new THREE.Quaternion();
+const qOrient = new THREE.Quaternion();
+
+new GLTFLoader().load(ENV_URL, (gltf) => {
+  envRoot.add(gltf.scene);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    envMeshes++;
+    const g = o.geometry;
+    envTris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    if (o.name === 'Ground') groundMesh = o;
+    if (/Morn.?Evening.?Sky/i.test(o.name)) {        // the painted backdrop
+      o.material.fog = false;
+      o.material.toneMapped = false;
+    }
+  });
+  // the two flat treeline billboards read as bare vertical rectangles from
+  // off-angle: drop them, the painted sky and the real trees carry the edges
+  gltf.scene.traverse((o) => {
+    if (/^Tree_Line_Alpha_03png$|^Distant_Treeline_01png$/.test(o.name || '')) o.visible = false;
+  });
+  // the big bare tree stands on the bench at the corridor mouth: lift it up
+  // the bank past the upper fence so the dirt path between the wires stays
+  // clear, and set its base on the ground at the new spot
+  gltf.scene.updateMatrixWorld(true);
+  const treeParts = [];
+  gltf.scene.traverse((o) => { if (/^Tree_Main001/.test(o.name || '')) treeParts.push(o); });
+  const under = (a, b) => { for (let q = b.parent; q; q = q.parent) if (q === a) return true; return false; };
+  const tops = treeParts.filter((o) => !treeParts.some((t) => t !== o && under(t, o)));
+  if (tops.length && groundMesh) {
+    const bb = new THREE.Box3();
+    for (const o of tops) bb.union(new THREE.Box3().setFromObject(o));
+    const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+    const down = (x, z) => {
+      seatRay.set(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0));
+      const h = seatRay.intersectObject(groundMesh, false)[0];
+      return h ? h.point.y : null;
+    };
+    const g0 = down(cx, cz), g1 = down(cx - 0.75, cz + 2.1);
+    const dy = (g0 !== null && g1 !== null) ? g1 - g0 : 0;
+    for (const o of tops) {
+      o.position.x -= 0.75;
+      o.position.y += dy;
+      o.position.z += 2.1;
+    }
+  }
+  window.__RALLY__.envTris = Math.round(envTris);
+  window.__RALLY__.envMeshes = envMeshes;
+  window.__RALLY__.groundMesh = groundMesh;
+  envReady = true;
+  window.__RALLY__.envReady = true;
+  iTris += envTris;
+  paintTris();
+  seatOnRoad();
+}, undefined, (err) => {
+  const box = document.getElementById('err');
+  box.style.display = 'block';
+  box.textContent = 'could not load ' + ENV_URL + ' — ' + (err && err.message ? err.message : 'unknown');
+});
+
+// ---- the car: seated on the ground ----------------------------------------
+// The bench between the two wire fences runs along +X. A raycast under each
+// wheel finds the ground, and the car is lifted by the mean per-wheel
+// shortfall so all four tyres meet it instead of hovering over it.
+const seatRay = new THREE.Raycaster();
+seatRay.far = 300;
+function seatOnRoad() {
+  const car = window.__RALLY__.car;
+  if (!car || !envReady || !groundMesh) return;
+  // idempotent: seat from the grounded base, never accumulate the lift
+  if (window.__RALLY__.seatBaseY === undefined) window.__RALLY__.seatBaseY = car.position.y;
+  car.position.y = window.__RALLY__.seatBaseY;
+  car.updateMatrixWorld(true);
+  const d = wheelDatum().filter((x) => x.g !== null);
+  if (!d.length) return;
+  // the car is pitched with the track's grade, so a flat "mean ground" lift
+  // would float it: lift by the mean shortfall at the wheels' REST height
+  const lift = d.reduce((a, x) => a + (x.g - x.bottom), 0) / d.length;
+  car.position.y = window.__RALLY__.seatBaseY + lift;
+  car.updateMatrixWorld(true);
+  // the shell hangs off its own scene-level pivot: it was attached while
+  // the car sat on the ground, so it rises with the wheels' lift. Once the
+  // drive takes over, followShell moves the pivot with the car instead.
+  if (bodyPivot && !pivotLocked) bodyPivot.position.y = lift;
+  window.__RALLY__.seat = { lift: +lift.toFixed(4), contacts: d.map((x) => +x.g.toFixed(4)) };
+  window.__RALLY__.seatOnRoad = seatOnRoad;
+}
+
+// ---- the car ------------------------------------------------------------
+// the Impreza is the only model on the page; its wheel state is declared
+// with the wheel code further down
+let iTris = 0;
+function paintTris() {
+  document.getElementById('tris').textContent = Math.round(iTris).toLocaleString() + ' tris';
+}
+
+// ---- the prebuilt Impreza ------------------------------------------------
+// "Subaru Impreza WRX STI" by lubomircenovsky (BlendSwap), CC BY-SA 3.0.
+// Backup copy and scene furniture deleted, oriented from the tyre geometry,
+// scaled to a 4.225 m length and grounded on the gravel.
+// the wheel state is declared with the wheel code further down
+const loader2 = new GLTFLoader();
+loader2.load('/assets/impreza.glb?v=19', (gltf) => {
+  const root = gltf.scene;
+  scene.add(root);                   // without this it loads but never draws
+  let tris = 0, meshes = 0;
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    meshes++;
+    const g = o.geometry;
+    tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+  });
+  window.__RALLY__.tris = Math.round(tris);
+  window.__RALLY__.meshes = meshes;
+  window.__RALLY__.car = root;
+  iTris += tris;
+  paintTris();
+
+  // parked between the wire fences on the levelled bench
+  root.scale.setScalar(CAR_SCALE);
+  root.position.set(0, 0, 0);
+  root.updateMatrixWorld(true);
+
+  try {
+    const nodes = {};
+    root.traverse((o) => { if (/^subaru_wheel[FB][LR]$/.test(o.name)) nodes[o.name] = o; });
+    window.__RALLY__.rearL = nodes['subaru_wheelBL'];
+    window.__RALLY__.rearR = nodes['subaru_wheelBR'];
+    const tyreOf = (o) => {
+      let t = null;
+      o.traverse((c) => { if (!t && c.isMesh && /tire/i.test(c.name)) t = c; });
+      return t;
+    };
+    const axleOf = (tyre) => {
+      const g = tyre.geometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const bb = g.boundingBox;
+      const ext = [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z];
+      const thin = ext.indexOf(Math.min(...ext));
+      return new THREE.Vector3(thin === 0 ? 1 : 0, thin === 1 ? 1 : 0, thin === 2 ? 1 : 0)
+        .transformDirection(tyre.matrixWorld).normalize();
+    };
+    const hub = (n) => nodes[n].getWorldPosition(new THREE.Vector3());
+    const front = hub('subaru_wheelFL').add(hub('subaru_wheelFR')).multiplyScalar(0.5);
+    const rear = hub('subaru_wheelBL').add(hub('subaru_wheelBR')).multiplyScalar(0.5);
+    const heading = front.clone().sub(rear); heading.y = 0; heading.normalize();
+    // point the car down the lane: the scene's road runs along +X
+    const want = Math.atan2(heading.z, heading.x);
+    if (Math.abs(want) > 1e-4) {
+      const mid0 = front.clone().add(rear).multiplyScalar(0.5);
+      root.rotation.y = want;
+      root.updateMatrixWorld(true);
+      const mid1 = new THREE.Vector3();
+      for (const n of ['subaru_wheelFL', 'subaru_wheelFR', 'subaru_wheelBL', 'subaru_wheelBR'])
+        mid1.add(hub(n));
+      mid1.multiplyScalar(0.25);
+      root.position.add(mid0.sub(mid1));
+      root.updateMatrixWorld(true);
+    }
+    heading.set(1, 0, 0);
+    window.__RALLY__.heading = heading.toArray();
+    carHeadYaw = 0; carHeadX = 1; carHeadZ = 0;
+    const headingAngle = 0;
+    // the front pair was exported turned ~20 degrees; straighten them so
+    // "steering = 0" means "pointing straight down the car's heading"
+    for (const name of ['subaru_wheelFL', 'subaru_wheelFR']) {
+      const o = nodes[name];
+      o.userData.restY = o.position.y;   // the arch's rest height
+      const tyre = tyreOf(o);
+      if (!tyre) continue;
+      const fwd = axleOf(tyre).cross(UP);          // the way the wheel points
+      if (fwd.dot(heading) < 0) fwd.negate();
+      const psi = headingAngle - Math.atan2(-fwd.z, fwd.x);
+      const worldQ = o.getWorldQuaternion(new THREE.Quaternion());
+      const parentQ = o.parent ? o.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion();
+      o.quaternion.copy(parentQ.invert())
+        .multiply(new THREE.Quaternion().setFromAxisAngle(UP, psi))
+        .multiply(worldQ);
+    }
+    // park it: yaw along the corridor, nose down the track's grade, and the
+    // wheelbase midpoint put on the measured spot between the fences
+    root.rotation.set(0, want + CAR_YAW, CAR_PITCH);
+    root.updateMatrixWorld(true);
+    const midW = ['subaru_wheelFL', 'subaru_wheelFR', 'subaru_wheelBL', 'subaru_wheelBR']
+      .map((n) => nodes[n].getWorldPosition(new THREE.Vector3()))
+      .reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(0.25);
+    root.position.x += CAR_X - midW.x;
+    root.position.z += CAR_Z - midW.z;
+    root.updateMatrixWorld(true);
+
+    // ground the car on the rubber itself: a wheel's bounding box corners
+    // stick out past the tyre, so the box would hang the car in the air
+    let lowest = Infinity;
+    root.traverse((o) => {
+      if (!o.isMesh || !/tire/i.test(o.name)) return;
+      const pos = o.geometry.attributes.position;
+      const m = o.matrixWorld.elements;
+      for (let i = 0; i < pos.count; i++) {
+        const y = m[1] * pos.getX(i) + m[5] * pos.getY(i) + m[9] * pos.getZ(i) + m[13];
+        if (y < lowest) lowest = y;
+      }
+    });
+    root.position.y -= lowest;
+    root.updateMatrixWorld(true);
+
+    for (const name of Object.keys(nodes)) {
+      const o = nodes[name];
+      const tyre = tyreOf(o);
+      if (!tyre) continue;
+      const restWorldQ = o.getWorldQuaternion(new THREE.Quaternion());
+      const parentQInv = (o.parent ? o.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion()).invert();
+      const axleWorld = axleOf(tyre);
+      if (axleWorld.z < 0) axleWorld.negate();
+      const fwdRest = axleWorld.clone().cross(UP);
+    if (fwdRest.dot(new THREE.Vector3(carHeadX, 0, carHeadZ)) < 0) fwdRest.negate();
+    const upRest = axleWorld.clone().cross(fwdRest);
+    wheels.push({ node: o, restY: o.position.y, restWorldQ, parentQInv, axleWorld, fwdRest, upRest,
+                  front: o.name.indexOf('F') > 0, spin: 0, lastQ: null });
+    }
+    // the shell is the mesh that is not inside a wheel: hang it off a pivot
+    // on the ground under the car's centre and roll that. The shell moves,
+    // the tyres do not, and the difference is the suspension's travel.
+    root.updateMatrixWorld(true);
+    // the body is ONE glTF node carrying 22 primitives (shell, glass,
+    // interior), and three.js splits those into 22 sibling meshes under a
+    // group. Attach the GROUP to the pivot: attach one mesh and only that
+    // piece tilts while the rest of the car stands still.
+    carBody = root.children.find((o) => !/^subaru_wheel/.test(o.name)) || null;
+    if (carBody) {
+      const fwd = new THREE.Vector3(carHeadX, 0, carHeadZ).normalize();
+      const mid = ['subaru_wheelFL', 'subaru_wheelFR', 'subaru_wheelBL', 'subaru_wheelBR']
+        .map((n) => nodes[n].getWorldPosition(new THREE.Vector3()))
+        .reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(0.25);
+      bodyPivot = new THREE.Group();
+      bodyPivot.position.set(mid.x, 0, mid.z);      // the ground under the car's centre
+      scene.add(bodyPivot);
+      bodyPivot.attach(carBody);                    // keeps the shell where it is
+      qOrient.setFromUnitVectors(new THREE.Vector3(1, 0, 0), fwd);
+      bodyPivot.quaternion.copy(qOrient);
+      bodyPivot.updateMatrixWorld(true);
+      bodyUpRest = new THREE.Vector3(0, 1, 0)
+        .applyQuaternion(carBody.getWorldQuaternion(new THREE.Quaternion()));
+      window.__RALLY__.bodyUpRest = bodyUpRest.toArray();
+      window.__RALLY__.bodyGroup = carBody;
+      window.__RALLY__.bodyParts = (() => { let n = 0; carBody.traverse((o) => { if (o.isMesh) n++; }); return n; })();
+      window.__RALLY__.carFwd = fwd.toArray();
+    }
+    window.__RALLY__.wheelNodes = Object.values(nodes);
+    window.__RALLY__.wheelCount = wheels.length;
+    window.__RALLY__.wheelNames = wheels.map((w) => w.node.name);
+    window.__RALLY__.groundY = +lowest.toFixed(5);
+    seatOnRoad();
+    // the shell's rest transforms: the pivot then follows the car's own
+    // motion, so the shell can never be left behind by the wheels
+    if (bodyPivot && carBody) {
+      root.updateMatrixWorld(true);
+      bodyPivot.updateMatrixWorld(true);
+      shellInRoot = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(carBody.matrixWorld);
+      shellInPivot = new THREE.Matrix4().copy(bodyPivot.matrixWorld).invert().multiply(carBody.matrixWorld);
+      bodyPivot.matrixAutoUpdate = false;
+      pivotLocked = true;
+      parkedPos = root.position.clone();
+    }
+  } catch (err) {
+    window.__RALLY__.wheelError = String((err && err.stack) || err);
+  }
+}, undefined, (err) => {
+  const box = document.getElementById('err');
+  box.style.display = 'block';
+  box.textContent = 'could not load /assets/impreza.glb — ' + (err && err.message ? err.message : 'unknown');
+});
+
+
+// ---- the Impreza's wheels: they roll, and the front pair steers ----------
+// Each wheel's world pose is rebuilt every frame from the pose it was
+// exported with, so the steer is exactly reversible and the roll never
+// drifts. The steer turns the front pair only.
+const wheels = [];
+const UP = new THREE.Vector3(0, 1, 0);
+let steerAngle = 0;
+let steerTarget = 0;               // the car is parked: no one steers it
+let rollAngle = 0;
+const qSteer = new THREE.Quaternion();
+const qCamber = new THREE.Quaternion();
+const CAR_FWD = new THREE.Vector3(1, 0, 0);   // the car's forward axis, in world
+const qRoll = new THREE.Quaternion();
+const qTarget = new THREE.Quaternion();
+function spinWheels() {
+  const dt = frameDt;            // the same clock the road used
+  steerAngle += (steerTarget - steerAngle) * Math.min(1, dt * 10);
+  if (Math.abs(steerTarget) < 0.001 && Math.abs(steerAngle) < 0.001) steerAngle = 0;
+  rollAngle -= dt * (speedMps / WHEEL_R);   // the top goes forward, at the road's speed
+  const state = [];
+  for (const w of wheels) {
+    // the front pair steers: by hand, plus the angle the bend needs
+    const front = Math.max(-0.62, Math.min(0.62, steerAngle + autoSteer));
+    qSteer.setFromAxisAngle(UP, w.front ? front : 0);
+    qRoll.setFromAxisAngle(w.axleWorld, rollAngle);
+    // the wheel's travel in its arch: the shell has rolled, the tyre has
+    // not, so the difference is the suspension's compression. The wheel
+    // gains negative camber as it compresses (camber gain), about the car's
+    // forward axis, and the sign follows which side of the car it is on.
+    const travel = w.node.position.z * Math.sin(rollAlpha);
+    const camberTilt = -Math.sign(w.node.position.z) * CAMBER_GAIN_DEG_PER_M * travel;
+    qCamber.setFromAxisAngle(CAR_FWD, camberTilt * Math.PI / 180);
+    qTarget.copy(qSteer).multiply(qCamber).multiply(qRoll).multiply(w.restWorldQ);
+    w.node.quaternion.copy(w.parentQInv).multiply(qTarget);   // world pose -> local
+    if (w.lastQ) {                                          // unwrapped spin, in degrees
+      const dq = qTarget.clone().multiply(w.lastQ.clone().invert());
+      let a = 2 * Math.atan2(dq.x * w.axleWorld.x + dq.y * w.axleWorld.y + dq.z * w.axleWorld.z, dq.w) * 180 / Math.PI;
+      if (w.lastAngle !== undefined) {                      // unwrap: a frame can turn the wheel past 180 deg
+        while (a - w.lastAngle > 180) a -= 360;
+        while (w.lastAngle - a > 180) a += 360;
+      }
+      w.lastAngle = a;
+      w.spin += a;
+    }
+    w.lastQ = qTarget.clone();
+    const fwd = w.fwdRest.clone().applyQuaternion(qCamber).applyQuaternion(qSteer);
+    const up = w.upRest.clone().applyQuaternion(qCamber).applyQuaternion(qSteer);
+    state.push({
+      name: w.node.name,
+      axle: w.axleWorld.clone().applyQuaternion(qSteer).normalize().toArray(),
+      q: qTarget.toArray(),
+      spin: +w.spin.toFixed(3),
+      fwd: fwd.toArray(),
+      up: up.toArray(),
+      z: +w.node.position.z.toFixed(4),
+      y: +w.node.getWorldPosition(new THREE.Vector3()).y.toFixed(4),
+      travel: +travel.toFixed(4),
+      camberDeg: +(Math.sign(w.node.position.z) * camberTilt).toFixed(3),
+    });
+  }
+  window.__RALLY__.wheelState = state;
+  window.__RALLY__.wheelStamp = performance.now();
+  window.__RALLY__.rollAngle = +rollAngle.toFixed(4);
+  window.__RALLY__.steer = +steerAngle.toFixed(3);
+  window.__RALLY__.bodyRoll = +bodyRollDeg.toFixed(3);
+  window.__RALLY__.latG = +latG.toFixed(4);
+  window.__RALLY__.aLat = +aLat.toFixed(3);
+  if (carBody) {
+    window.__RALLY__.bodyUp = new THREE.Vector3(0, 1, 0)
+      .applyQuaternion(carBody.getWorldQuaternion(new THREE.Quaternion())).toArray();
+  }
+  window.__RALLY__.bodyFound = !!carBody;
+}
+
+// ---- cameras ------------------------------------------------------------
+// pp/pt are the portrait vantages: a phone sees ~21 deg across, so each
+// preset gets its own view down the lane instead of collapsing into one
+// pp/pt are the portrait vantages: a phone sees ~21 deg across, so each
+// preset gets its own view down the lane instead of collapsing into one.
+// Every pose was measured (car bbox in NDC, ground rays over the lower
+// frame) so nothing crops the car or shows the void past the patch edge.
+const CAMS = [
+  { p: [-2.78, 1.95, 5.39], t: [-3.59, 0.80, 2.60],  // three-quarter, from up the bank
+    pp: [-0.18, 8.15, 4.53], pt: [-3.59, 0.80, 2.60] },
+  { p: [-3.53, 3.15, 4.83], t: [-3.59, 0.80, 2.60],  // side, from the far bank
+    pp: [-0.18, 8.15, 0.66], pt: [-3.59, 0.80, 2.60] },
+  { p: [-4.28, 1.95, -0.20], t: [-3.59, 0.80, 2.60], // rear three-quarter, from the lane
+    pp: [-4.24, 5.55, 2.60], pt: [-3.59, 0.80, 2.60] },
+  { p: [-3.53, 4.55, 1.89], t: [-3.59, 0.80, 2.60],  // from above
+    pp: [0.14, 4.55, 2.60], pt: [-3.59, 0.80, 2.60] },
+];
+// The camera positions are framed for a wide screen. A narrow screen sees
+// far less ACROSS, and pulling back far enough to fit a 3.6 m car would walk
+// the camera off the 8 m diorama into the void. So a phone turns the camera
+// to look DOWN the lane instead: the car's length goes into the frame
+// rather than across it, and it stays over solid ground.
+const CAM_REF_ASPECT = 16 / 9;
+function camPose(c, aspect) {
+  const narrow = Math.min(1, Math.max(0, (1.3 - aspect) / 0.75));
+  const t = new THREE.Vector3(...c.t).lerp(new THREE.Vector3(...(c.pt || c.t)), narrow);
+  const p = new THREE.Vector3(...c.p).lerp(new THREE.Vector3(...(c.pp || c.p)), narrow);
+  return { p, t };
+}
+function setCam(i) {
+  window.__RALLY__.cam = i;
+  stopDrive();
+  const pose = camPose(CAMS[i], camera.aspect);
+  camera.position.copy(pose.p).add(carShift);
+  controls.target.copy(pose.t).add(carShift);
+  // a preset must land, not ease: with damping on, the camera eases into the
+  // new pose over many frames, which on a slow box is seconds of drift
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+  window.__RALLY__.setCam = setCam;
+  document.querySelectorAll('.cams button').forEach((b, k) => b.classList.toggle('on', k === i));
+}
+document.querySelectorAll('.cams button').forEach((b) => {
+  b.addEventListener('click', () => {
+    const k = Number(b.dataset.cam);
+    if (k === 4) startDrive(); else setCam(k);
+  });
+});
+
+// ---- the slow forward drive: the Subaru drives the fenced path ----------
+// The route is the corridor BETWEEN the two wire lines, measured from the
+// scene: the bench falls away as the track runs down, and the corridor
+// drifts +z, so the car turns with it and the front wheels follow. It
+// covers three quarters of the path and rolls to a stop with a quarter of
+// it left, unrun.
+const DRIVE_STATIONS = [
+  // x, z on the corridor's centreline
+  [-3.60, 2.600], [-3.25, 2.605], [-3.00, 2.618], [-2.75, 2.638],
+  [-2.50, 2.657], [-2.25, 2.677], [-2.00, 2.695], [-1.75, 2.715],
+  [-1.50, 2.735], [-1.30, 2.748],
+];
+const DRIVE_SPEED = 0.4;         // m/s
+const DRIVE_STOP = 0.75;         // roll to a stop with a quarter of the path left
+const DRIVE_WB = 1.371;          // the wheelbase, measured on the scaled car
+const driveStations = DRIVE_STATIONS.map(([x, z]) => new THREE.Vector3(x, 0, z));
+const driveLen = [0];
+for (let i = 1; i < driveStations.length; i++) {
+  driveLen.push(driveLen[i - 1] + Math.hypot(driveStations[i].x - driveStations[i - 1].x,
+                                             driveStations[i].z - driveStations[i - 1].z));
+}
+const DRIVE_LEN = driveLen[driveLen.length - 1];
+const DRIVE_STOP_S = DRIVE_STOP * DRIVE_LEN;
+let drive = null;
+const carShift = new THREE.Vector3();      // how far the car has travelled
+const _shellWant = new THREE.Matrix4();
+const _shellPivot = new THREE.Matrix4();
+const _shellInv = new THREE.Matrix4();
+
+// the ground under a point on the bench
+function groundAt(x, z) {
+  if (!groundMesh) return null;
+  seatRay.set(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0));
+  const hit = seatRay.intersectObject(groundMesh, false)[0];
+  return hit ? hit.point.y : null;
+}
+// the car's wheelbase midpoint, in world space
+function carMid() {
+  const nodes = window.__RALLY__.wheelNodes || [];
+  const v = new THREE.Vector3();
+  for (const n of nodes) v.add(n.getWorldPosition(new THREE.Vector3()));
+  return v.multiplyScalar(1 / Math.max(1, nodes.length));
+}
+// the car's attitude from the ground under its four tyres: the bench is
+// not a plane, so the pitch and the roll are fitted to the four contacts
+// the suspension's datum: the ground under each wheel, and that tyre's
+// lowest point at its REST height. The body's height and the wheels'
+// travel are both measured against it, or the suspension feeds back on
+// itself and the car never settles.
+function wheelDatum() {
+  const nodes = window.__RALLY__.wheelNodes || [];
+  const out = [];
+  // the wheel's own matrix is rebuilt from its parent's: refresh it first
+  if (window.__RALLY__.car) window.__RALLY__.car.updateMatrixWorld(true);
+  for (const n of nodes) {
+    const hub = n.getWorldPosition(new THREE.Vector3());
+    const g = groundAt(hub.x, hub.z);
+    const w = wheels.find((x) => x.node === n);
+    const rest = w && w.restY !== undefined ? w.restY
+                : (n.userData.restY === undefined ? n.position.y : n.userData.restY);
+    n.userData.restY = rest;
+    const y0 = n.position.y;
+    n.position.y = rest;
+    n.updateMatrixWorld(true);
+    let bottom = Infinity;
+    n.traverse((m) => {
+      if (!m.isMesh || !/tire/i.test(m.name)) return;
+      const pos = m.geometry.attributes.position, e = m.matrixWorld.elements;
+      for (let i = 0; i < pos.count; i++) {
+        const y = e[1] * pos.getX(i) + e[5] * pos.getY(i) + e[9] * pos.getZ(i) + e[13];
+        if (y < bottom) bottom = y;
+      }
+    });
+    n.position.y = y0;
+    n.updateMatrixWorld(true);
+    out.push({ node: n, g, bottom, rest, k: wheelK(n) });
+  }
+  return out;
+}
+// world vertical per unit of the wheel's own Y: the arch's gain
+function wheelK(n) {
+  const p = n.parent || window.__RALLY__.car;
+  const q = p.getWorldQuaternion(new THREE.Quaternion());
+  const s = p.getWorldScale(new THREE.Vector3());
+  return s.y * new THREE.Vector3(0, 1, 0).applyQuaternion(q).y;
+}
+// each wheel takes up its own travel inside its arch: the body rides on the
+// average of the four, and what is left over is that wheel's suspension
+function applySuspension() {
+  const car = window.__RALLY__.car;
+  if (!car || !groundMesh) return;
+  const travel = [];
+  for (const x of wheelDatum()) {
+    if (x.g === null || !x.k || !isFinite(x.k) || !isFinite(x.rest)) continue;
+    const t = (x.g - x.bottom) / x.k;
+    x.node.position.y = x.rest + t;
+    travel.push(+t.toFixed(4));
+  }
+  car.updateMatrixWorld(true);
+  window.__RALLY__.suspension = travel;
+}
+function fitToGround(target) {
+  const car = window.__RALLY__.car;
+  const d = wheelDatum();
+  if (d.length !== 4 || d.some((x) => x.g === null)) return;
+  // the residuals are read at each wheel's REST height: the travel the
+  // suspension gives a wheel must not change the body's own attitude
+  const hubs = d.map((x) => {
+    const h = x.node.getWorldPosition(new THREE.Vector3());
+    h.y -= (x.node.position.y - x.rest) * x.k;
+    return h;
+  });
+  const gh = d.map((x) => x.g);
+  const mid = hubs.reduce((a, h) => a.add(h), new THREE.Vector3()).multiplyScalar(0.25);
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const res = hubs.map((h, i) => gh[i] - h.y);       // 0 when that tyre rests
+  const f = [], r = [], l = [], s = [];
+  for (let i = 0; i < 4; i++) {
+    (hubs[i].x > mid.x ? f : r).push(res[i]);
+    (hubs[i].z > mid.z ? l : s).push(res[i]);
+  }
+  const xs = hubs.map((h) => h.x), zs = hubs.map((h) => h.z);
+  const spreadX = Math.max(...xs) - Math.min(...xs);
+  const spreadZ = Math.max(...zs) - Math.min(...zs);
+  car.rotation.z += (mean(f) - mean(r)) / spreadX;   // +z lifts the nose
+  car.rotation.x -= (mean(l) - mean(s)) / spreadZ;    // roll about the car's axis
+  car.updateMatrixWorld(true);
+  // the fit moved the wheelbase: put it back on the route
+  const m = carMid();
+  car.position.x += target.x - m.x;
+  car.position.z += target.z - m.z;
+  car.updateMatrixWorld(true);
+  seatOnRoad();
+}
+// the route at distance s: the point, and the yaw that points the nose along it
+function routeAt(s) {
+  let i = 1;
+  while (i < driveLen.length - 1 && driveLen[i] < s) i++;
+  const t = (s - driveLen[i - 1]) / (driveLen[i] - driveLen[i - 1]);
+  const a = driveStations[i - 1], b = driveStations[i];
+  return {
+    p: a.clone().lerp(b, t),
+    yaw: Math.atan2(-(b.z - a.z), b.x - a.x),
+  };
+}
+function startDrive() {
+  const car = window.__RALLY__.car;
+  if (!car || drive) return;
+  drive = { s: 0, v: 0, t: 0, yaw: car.rotation.y };
+  controls.enabled = true;               // the camera is free while the car drives
+  window.__RALLY__.driveDone = false;
+  document.querySelectorAll('.cams button').forEach((b) => b.classList.toggle('on', b.dataset.cam === '4'));
+}
+function stopDrive() {
+  if (!drive) return;
+  drive = null;
+  speedMps = 0;
+  controls.enabled = true;
+}
+function stepDrive() {
+  const car = window.__RALLY__.car;
+  if (!car || !drive) return;
+  drive.t += frameDt;
+  const ramp = Math.min(1, drive.t / 0.9);                    // ease off the mark
+  const brake = Math.min(1, (DRIVE_STOP_S - drive.s) / 0.6);  // roll into the stop
+  drive.v = DRIVE_SPEED * ramp * brake;
+  drive.s = Math.min(DRIVE_STOP_S, drive.s + drive.v * frameDt);
+  speedMps = drive.v;
+
+  const pose = routeAt(drive.s);
+  // the body eases onto the path's line; the wheels always point along it
+  drive.yaw += (pose.yaw - drive.yaw) * Math.min(1, frameDt * 3);
+  car.rotation.set(0, drive.yaw, car.rotation.z);
+  car.updateMatrixWorld(true);
+  // the wheelbase midpoint lands on the route point
+  const m = carMid();
+  car.position.x += pose.p.x - m.x;
+  car.position.z += pose.p.z - m.z;
+  car.updateMatrixWorld(true);
+  seatOnRoad();                        // the tyres meet the ground under them
+  fitToGround(pose.p);                 // the bench is not a plane: fit pitch and roll
+  applySuspension();                    // each wheel takes up its own travel
+  // the front wheels point where the path goes, one wheelbase ahead: that
+  // difference IS the steer angle of a car following a bend
+  const ahead = routeAt(Math.min(DRIVE_LEN, drive.s + DRIVE_WB));
+  steerTarget = ahead.yaw - drive.yaw;
+  if (parkedPos) carShift.copy(car.position).sub(parkedPos);
+  const done = drive.s >= DRIVE_STOP_S - 0.001;
+  if (done) { drive.v = 0; speedMps = 0; steerTarget = 0; }
+  window.__RALLY__.driveState = {
+    s: +drive.s.toFixed(3), v: +drive.v.toFixed(3), stop: +DRIVE_STOP_S.toFixed(3),
+    total: +DRIVE_LEN.toFixed(3), speed: +speedMps.toFixed(3),
+    mid: [+pose.p.x.toFixed(3), +pose.p.z.toFixed(3)],
+    yaw: +drive.yaw.toFixed(4), pitch: +car.rotation.z.toFixed(4), steer: +steerTarget.toFixed(4),
+  };
+  if (done) {
+    drive = null;
+    controls.enabled = true;
+    window.__RALLY__.driveDone = true;
+  }
+}
+// the shell rides with the car: the pivot's world matrix is the car's own
+// motion applied to the pivot's rest pose
+function followShell() {
+  const car = window.__RALLY__.car;
+  if (!car || !bodyPivot || !shellInRoot || !shellInPivot) return;
+  car.updateMatrixWorld(true);
+  _shellWant.copy(car.matrixWorld).multiply(shellInRoot);
+  _shellPivot.copy(_shellWant).multiply(_shellInv.copy(shellInPivot).invert());
+  bodyPivot.matrix.copy(_shellPivot);
+  bodyPivot.matrixWorldNeedsUpdate = true;
+  bodyPivot.updateMatrixWorld(true);
+}
+window.__RALLY__.controls = controls;
+window.__RALLY__.drive = startDrive;
+// a probe needs to photograph a DETAIL, not a preset
+window.__RALLY__.look = (px, py, pz, tx, ty, tz) => {
+  camera.position.set(px, py, pz);
+  controls.target.set(tx, ty, tz);
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+};
+
+addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= '4') setCam(Number(e.key) - 1);
+  if (e.key === '5') startDrive();
+});
+setCam(0);
+
+// ---- loop ---------------------------------------------------------------
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  setCam(window.__RALLY__.cam);      // re-frame for the new shape
+});
+
+let frames = 0, fpsT = performance.now();
+const camAnchor = new THREE.Vector3();
+let camLast = null;
+function stickCamera() {
+  const car = window.__RALLY__.car;
+  if (!car) return;
+  const p = car.getWorldPosition(camAnchor);
+  if (camLast) {
+    const d = p.clone().sub(camLast);
+    camera.position.add(d);
+    controls.target.add(d);
+  }
+  camLast = p.clone();
+}
+function loop() {
+  requestAnimationFrame(loop);
+  frameDt = clock.getDelta();
+  if (drive) stepDrive();
+  spinWheels();
+  stickCamera();
+  controls.update();
+  followShell();
+  renderer.render(scene, camera);
+  frames++;
+  const now = performance.now();
+  if (now - fpsT > 1000) {
+    const fps = (frames * 1000 / (now - fpsT)).toFixed(0);
+    const info = renderer.info.render;
+    window.__RALLY__.draws = info.calls;
+    document.getElementById('stats').textContent =
+      `${fps} fps · ${info.calls} draws · ${window.__RALLY__.meshes} meshes`;
+    frames = 0; fpsT = now;
+  }
+  if (!window.__RALLY__.ready && window.__RALLY__.envReady && window.__RALLY__.tris > 0)
+    window.__RALLY__.ready = true;
+}
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>cundi · julia v3 testing</title>
+<meta name="description" content="Interactive Julia set fractal by cundi — drag to morph, pinch to zoom, 9 curated presets, 5 color palettes, ambient music. Press ? for help.">
+<meta name="keywords" content="julia set, fractal, interactive, generative, web audio, cundi, neocities, vibe coding">
+<meta name="author" content="cundi">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#000000">
+<meta name="application-name" content="cundi">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://cundi.neocities.org/julia">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cundi">
+<meta property="og:title" content="cundi · julia v3 testing">
+<meta property="og:description" content="Interactive Julia set fractal — drag to morph, 9 presets, 5 palettes, ambient music. Press ? for help.">
+<meta property="og:url" content="https://cundi.neocities.org/julia">
+<meta property="og:image" content="https://cundi.neocities.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Julia set fractal rendered in cycling hues — cundi · julia v3">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cundi · julia v3 testing">
+<meta name="twitter:description" content="Interactive Julia set fractal — drag, presets, palettes, ambient music.">
+<meta name="twitter:image" content="https://cundi.neocities.org/og-image.png">
+<meta name="twitter:image:alt" content="A Julia set fractal rendered in cycling hues — cundi · julia v3">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "cundi",
+  "alternateName": "cundi.neocities.org",
+  "url": "https://cundi.neocities.org/",
+  "description": "Vibe-coded experimental webpage featuring interactive fractals, generative audio, and minimalist web aesthetics.",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "cundi",
+    "url": "https://cundi.neocities.org/"
+  }
+}
+</script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+  canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+  /* Magazine header */
+  .hdr{position:fixed;top:0;left:0;right:0;padding:clamp(20px,4vh,40px) clamp(20px,5vw,48px) clamp(24px,5vh,48px);pointer-events:none;z-index:10;background:linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.15) 80%,transparent 100%);color:#fff;user-select:none}
+  .hdr .title{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(40px,8vw,84px);line-height:.95;letter-spacing:-.025em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  .hdr .kicker{font:10px/1.5 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.28em;opacity:.75;margin-top:14px;text-indent:.28em}
+  .hdr .deck{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(13px,1.4vw,16px);opacity:.85;margin-top:10px;max-width:50ch;line-height:1.45}
+  /* Bottom HUD */
+  .hud{position:fixed;bottom:0;left:0;right:0;padding:clamp(10px,2vh,16px) clamp(14px,3vw,20px);pointer-events:none;user-select:none;color:#fff;font:10px/1.6 ui-monospace,Menlo,monospace;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;background:linear-gradient(0deg,rgba(0,0,0,.7) 0%,transparent 100%);z-index:10}
+  .hud .left{opacity:.55;max-width:55%}
+  .hud .right{text-align:right}
+  .hud b{font-weight:600;opacity:.95}
+  .hud .dim{opacity:.5}
+  .hud .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;transition:background .25s,box-shadow .25s}
+  .hud .dot.on{background:#5cff8c;box-shadow:0 0 8px #5cff8c}
+  .hud .dot.off{background:#ff5c5c;box-shadow:0 0 6px rgba(255,92,92,.5)}
+  /* Intro / Toast */
+  .intro,.toast{position:fixed;pointer-events:none;z-index:9}
+  .intro{inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:10px/1.7 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;opacity:.55;transition:opacity .8s ease}
+  .intro.hide{opacity:0}
+  .intro span{background:rgba(0,0,0,.45);padding:8px 16px;border-radius:1px;backdrop-filter:blur(2px)}
+  .toast{top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.88);color:#fff;padding:12px 28px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;border-radius:1px;opacity:1;transition:opacity .4s ease;backdrop-filter:blur(4px)}
+  .toast.hide{opacity:0}
+  /* Help modal */
+  .help{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);z-index:30;color:#fff;font:11px/1.7 ui-monospace,Menlo,monospace;transition:opacity .25s ease;opacity:1}
+  .help.hide{opacity:0;pointer-events:none}
+  .help .box{padding:36px 44px;max-width:90vw;min-width:320px}
+  .help h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(24px,4vw,32px);font-weight:700;margin-bottom:24px;letter-spacing:-.02em;line-height:1.1}
+  .help h2 small{display:block;font:10px/1 ui-monospace,monospace;font-weight:400;text-transform:uppercase;letter-spacing:.25em;opacity:.6;margin-top:6px}
+  .help dl{display:grid;grid-template-columns:auto 1fr;gap:8px 28px}
+  .help dt{font-weight:600;color:#5cff8c;text-align:right;text-transform:uppercase;letter-spacing:.1em;font-size:10px;padding-top:2px;white-space:nowrap}
+  .help dd{opacity:.85;max-width:36ch}
+  .help .footer{margin-top:28px;opacity:.45;font-size:10px;text-align:right;letter-spacing:.15em;text-transform:uppercase}
+</style>
+<!-- seo:injected -->
+<meta name="description" content="Julia v3 — an interactive escape-time fractal that morphs under your fingers, with nine curated presets, five palettes and procedural ambient audio.">
+<link rel="canonical" href="https://cundi.neocities.org/julia">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="cundi">
+<meta property="og:title" content="cundi · julia v3 testing">
+<meta property="og:description" content="Julia v3 — an interactive escape-time fractal that morphs under your fingers, with nine curated presets, five palettes and procedural ambient audio.">
+<meta property="og:url" content="https://cundi.neocities.org/julia">
+<meta property="og:image" content="https://cundi.neocities.org/thumbs/julia.webp">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cundi · julia v3 testing">
+<meta name="twitter:description" content="Julia v3 — an interactive escape-time fractal that morphs under your fingers, with nine curated presets, five palettes and procedural ambient audio.">
+<meta name="twitter:image" content="https://cundi.neocities.org/thumbs/julia.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"cundi · julia v3 testing","description":"Julia v3 — an interactive escape-time fractal that morphs under your fingers, with nine curated presets, five palettes and procedural ambient audio.","url":"https://cundi.neocities.org/julia","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"cundi","url":"https://cundi.neocities.org/"},"creator":{"@type":"Person","name":"Andrew C","url":"https://cundi.neocities.org/"},"image":"https://cundi.neocities.org/thumbs/julia.webp"}</script>
+<!-- goatcounter: count.js inlined (ISC, goatcounter.com) so the page keeps zero third-party resources -->
+<script data-goatcounter="https://cundi.goatcounter.com/count">// GoatCounter: https://www.goatcounter.com
+// This file is released under the ISC license: https://opensource.org/licenses/ISC
+;(function() {
+	'use strict';
+
+	window.goatcounter = window.goatcounter || {}
+
+	// Load settings from data-goatcounter-settings.
+	var s = document.querySelector('script[data-goatcounter]')
+	if (s && s.dataset.goatcounterSettings) {
+		try         { var set = JSON.parse(s.dataset.goatcounterSettings) }
+		catch (err) { console.error('invalid JSON in data-goatcounter-settings: ' + err) }
+		for (var k in set)
+			if (['no_onload', 'no_events', 'allow_local', 'allow_frame', 'path', 'title', 'referrer', 'event'].indexOf(k) > -1)
+				window.goatcounter[k] = set[k]
+	}
+
+	var enc = encodeURIComponent
+
+	// Get all data we're going to send off to the counter endpoint.
+	window.goatcounter.get_data = function(vars) {
+		vars = vars || {}
+		var data = {
+			p: (vars.path     === undefined ? goatcounter.path     : vars.path),
+			r: (vars.referrer === undefined ? goatcounter.referrer : vars.referrer),
+			t: (vars.title    === undefined ? goatcounter.title    : vars.title),
+			e: !!(vars.event || goatcounter.event),
+			s: window.screen.width,
+			b: is_bot(),
+			q: location.search,
+		}
+
+		var rcb, pcb, tcb  // Save callbacks to apply later.
+		if (typeof(data.r) === 'function') rcb = data.r
+		if (typeof(data.t) === 'function') tcb = data.t
+		if (typeof(data.p) === 'function') pcb = data.p
+
+		if (is_empty(data.r)) data.r = document.referrer
+		if (is_empty(data.t)) data.t = document.title
+		if (is_empty(data.p)) data.p = get_path()
+		if (vars.no_session) data.ns = (typeof(vars.no_session) === 'function' ? vars.no_session(false) : vars.no_session)
+
+		if (rcb) data.r = rcb(data.r)
+		if (tcb) data.t = tcb(data.t)
+		if (pcb) data.p = pcb(data.p)
+		return data
+	}
+
+	// Check if a value is "empty" for the purpose of get_data().
+	var is_empty = function(v) { return v === null || v === undefined || typeof(v) === 'function' }
+
+	// See if this looks like a bot; there is some additional filtering on the
+	// backend, but these properties can't be fetched from there.
+	var is_bot = function() {
+		// Headless browsers are probably a bot.
+		var w = window, d = document
+		if (w.callPhantom || w._phantom || w.phantom)
+			return 150
+		if (w.__nightmare)
+			return 151
+		if (d.__selenium_unwrapped || d.__webdriver_evaluate || d.__driver_evaluate)
+			return 152
+		if (navigator.webdriver)
+			return 153
+		return 0
+	}
+
+	// Object to urlencoded string, starting with a ?.
+	var urlencode = function(obj) {
+		var p = []
+		for (var k in obj)
+			if (obj[k] !== '' && obj[k] !== null && obj[k] !== undefined && obj[k] !== false)
+				p.push(enc(k) + '=' + enc(obj[k]))
+		return '?' + p.join('&')
+	}
+
+	// Show a warning in the console.
+	var warn = function(msg) {
+		if (console && 'warn' in console)
+			console.warn('goatcounter: ' + msg)
+	}
+
+	// Get the endpoint to send requests to.
+	var get_endpoint = function() {
+		var s = document.querySelector('script[data-goatcounter]')
+		return (s && s.dataset.goatcounter) ? s.dataset.goatcounter : goatcounter.endpoint
+	}
+
+	// Get current path.
+	var get_path = function() {
+		var loc = location,
+			c = document.querySelector('link[rel="canonical"][href]')
+		if (c) {  // May be relative or point to different domain.
+			var a = document.createElement('a')
+			a.href = c.href
+			if (a.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, ''))
+				loc = a
+		}
+		return (loc.pathname + loc.search) || '/'
+	}
+
+	// Run function after DOM is loaded.
+	var on_load = function(f) {
+		if (document.body === null)
+			document.addEventListener('DOMContentLoaded', function() { f() }, false)
+		else
+			f()
+	}
+
+	// Filter some requests that we (probably) don't want to count.
+	window.goatcounter.filter = function() {
+		if ('visibilityState' in document && document.visibilityState === 'prerender')
+			return 'visibilityState'
+		if (!goatcounter.allow_frame && location !== parent.location)
+			return 'frame'
+		if (!goatcounter.allow_local && location.hostname.match(/(localhost$|^127\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\.|^192\.168\.|^0\.0\.0\.0$)/))
+			return 'localhost'
+		if (!goatcounter.allow_local && location.protocol === 'file:')
+			return 'localfile'
+		if (localStorage && localStorage.getItem('skipgc') === 't')
+			return 'disabled with #toggle-goatcounter'
+		return false
+	}
+
+	// Get URL to send to GoatCounter.
+	window.goatcounter.url = function(vars) {
+		var data = window.goatcounter.get_data(vars || {})
+		if (data.p === null)  // null from user callback.
+			return
+		data.rnd = Math.random().toString(36).substr(2, 5)  // Browsers don't always listen to Cache-Control.
+
+		var endpoint = get_endpoint()
+		if (!endpoint)
+			return warn('no endpoint found')
+
+		return endpoint + urlencode(data)
+	}
+
+	// Count a hit.
+	window.goatcounter.count = function(vars) {
+		var f = goatcounter.filter()
+		if (f)
+			return warn('not counting because of: ' + f)
+		var url = goatcounter.url(vars)
+		if (!url)
+			return warn('not counting because path callback returned null')
+
+		if (!navigator || !navigator.sendBeacon || !navigator.sendBeacon(url)) {
+			// This mostly fails due to being blocked by CSP; try again with an
+			// image-based fallback.
+			var img = document.createElement('img')
+			img.src = url
+			img.style.position = 'absolute'  // Affect layout less.
+			img.style.bottom = '0px'
+			img.style.width = '1px'
+			img.style.height = '1px'
+			img.loading = 'eager'
+			img.setAttribute('alt', '')
+			img.setAttribute('aria-hidden', 'true')
+
+			var rm = function() { if (img && img.parentNode) img.parentNode.removeChild(img) }
+			img.addEventListener('load', rm, false)
+			document.body.appendChild(img)
+		}
+	}
+
+	// Get a query parameter.
+	window.goatcounter.get_query = function(name) {
+		var s = location.search.substr(1).split('&')
+		for (var i = 0; i < s.length; i++)
+			if (s[i].toLowerCase().indexOf(name.toLowerCase() + '=') === 0)
+				return s[i].substr(name.length + 1)
+	}
+
+	// Track click events.
+	window.goatcounter.bind_events = function() {
+		if (!document.querySelectorAll)  // Just in case someone uses an ancient browser.
+			return
+
+		var send = function(elem) {
+			return function() {
+				goatcounter.count({
+					event:      true,
+					path:       (elem.dataset.goatcounterClick || elem.name || elem.id || ''),
+					title:      (elem.dataset.goatcounterTitle || elem.title || (elem.innerHTML || '').substr(0, 200) || ''),
+					referrer:   (elem.dataset.goatcounterReferrer || elem.dataset.goatcounterReferral || ''),
+					no_session: ['1', 't', 'true'].indexOf((elem.dataset.goatcounterNoSession || '').toLowerCase()) !== -1,
+				})
+			}
+		}
+
+		Array.prototype.slice.call(document.querySelectorAll("*[data-goatcounter-click]")).forEach(function(elem) {
+			if (elem.dataset.goatcounterBound)
+				return
+			var f = send(elem)
+			elem.addEventListener('click', f, false)
+			elem.addEventListener('auxclick', f, false)  // Middle click.
+			elem.dataset.goatcounterBound = 'true'
+		})
+	}
+
+	// Add a "visitor counter" frame or image.
+	window.goatcounter.visit_count = function(opt) {
+		on_load(function() {
+			opt        = opt        || {}
+			opt.type   = opt.type   || 'html'
+			opt.append = opt.append || 'body'
+			opt.path   = opt.path   || get_path()
+			opt.attr   = opt.attr   || {width: '200', height: (opt.no_branding ? '60' : '80')}
+
+			opt.attr['src'] = get_endpoint() + 'er/' + enc(opt.path) + '.' + enc(opt.type) + '?'
+			if (opt.no_branding) opt.attr['src'] += '&no_branding=1'
+			if (opt.style)       opt.attr['src'] += '&style=' + enc(opt.style)
+			if (opt.start)       opt.attr['src'] += '&start=' + enc(opt.start)
+			if (opt.end)         opt.attr['src'] += '&end='   + enc(opt.end)
+
+			var tag = {png: 'img', svg: 'img', html: 'iframe'}[opt.type]
+			if (!tag)
+				return warn('visit_count: unknown type: ' + opt.type)
+
+			if (opt.type === 'html') {
+				opt.attr['frameborder'] = '0'
+				opt.attr['scrolling']   = 'no'
+			}
+
+			var d = document.createElement(tag)
+			for (var k in opt.attr)
+				d.setAttribute(k, opt.attr[k])
+
+			var p = document.querySelector(opt.append)
+			if (!p)
+				return warn('visit_count: element to append to not found: ' + opt.append)
+			p.appendChild(d)
+		})
+	}
+
+	// Make it easy to skip your own views.
+	if (location.hash === '#toggle-goatcounter') {
+		if (localStorage.getItem('skipgc') === 't') {
+			localStorage.removeItem('skipgc', 't')
+			alert('GoatCounter tracking is now ENABLED in this browser.')
+		}
+		else {
+			localStorage.setItem('skipgc', 't')
+			alert('GoatCounter tracking is now DISABLED in this browser until ' + location + ' is loaded again.')
+		}
+	}
+
+	if (!goatcounter.no_onload)
+		on_load(function() {
+			// 1. Page is visible, count request.
+			// 2. Page is not yet visible; wait until it switches to 'visible' and count.
+			// See #487
+			if (!('visibilityState' in document) || document.visibilityState === 'visible')
+				goatcounter.count()
+			else {
+				var f = function(e) {
+					if (document.visibilityState !== 'visible')
+						return
+					document.removeEventListener('visibilitychange', f)
+					goatcounter.count()
+				}
+				document.addEventListener('visibilitychange', f)
+			}
+
+			if (!goatcounter.no_events)
+				goatcounter.bind_events()
+		})
+})();
+</script>
+</head>
+<body><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Julia v3 — interactive escape-time fractal</h1>
+<canvas id="c"></canvas>
+<header class="hdr">
+  <div class="title">cundi</div>
+  <div class="kicker">julia · v3 · testing</div>
+  <div class="deck">An interactive escape-time fractal, morphing under your fingertips.</div>
+</header>
+<div class="hud">
+  <div class="left">
+    <div>vibe coded by <b>cundi</b> · with <span aria-hidden="true">🥚</span></div>
+    <div class="dim" style="margin-top:4px"><span id="musiclabel">music on</span> · drag · 1–9 preset · pinch · space · p palette · m mute · s shot · ? help</div>
+  </div>
+  <div class="right">
+    <div><span class="dot on" id="dot"></span><b id="mode">auto</b> · <span class="dot on" id="musicdot"></span><b id="musicstate">on</b></div>
+    <div style="margin-top:4px">fps <b id="fps">--</b> · <span class="dim" id="cxy">c = 0.000, 0.000</span></div>
+  </div>
+</div>
+<div class="intro" id="intro"><span>♪ music auto · drag · 1–9 · space · p · m · s · ?</span></div>
+<div class="toast hide" id="toast"></div>
+<div class="help hide" id="help">
+  <div class="box">
+    <h2>cundi · julia v3<small>shortcuts</small></h2>
+    <dl>
+      <dt>drag</dt><dd>morph c parameter (manual, fast)</dd>
+      <dt>pinch</dt><dd>zoom in / out</dd>
+      <dt>1 – 9</dt><dd>jump to curated Julia preset</dd>
+      <dt>space</dt><dd>toggle auto-morph</dd>
+      <dt>p</dt><dd>cycle color palette</dd>
+      <dt>m</dt><dd>mute / unmute music (auto-starts on first interaction)</dd>
+      <dt>s</dt><dd>save screenshot as PNG</dd>
+      <dt>r</dt><dd>reset to default c</dd>
+      <dt>?</dt><dd>toggle this help</dd>
+    </dl>
+    <div class="footer">press any key to close</div>
+  </div>
+</div>
+<script>
+(()=>{
+  // === canvas / fractal ===
+  const c=document.getElementById('c'),x=c.getContext('2d'),
+        fpsEl=document.getElementById('fps'),cxyEl=document.getElementById('cxy'),
+        modeEl=document.getElementById('mode'),dotEl=document.getElementById('dot'),
+        introEl=document.getElementById('intro'),toastEl=document.getElementById('toast'),
+        helpEl=document.getElementById('help'),
+        musicDot=document.getElementById('musicdot'),musicState=document.getElementById('musicstate');
+  let W,H,img,s,cx,cy,tx,ty,
+      autoMorph=true,drag=false,p0=0,s0,maxI=110,
+      morphPhase=0,userOverrideUntil=0,
+      paletteIdx=0,
+      n=0,t0=performance.now(),lastHash=0;
+
+  // === presets (curated beautiful Julia c values) ===
+  const PRESETS=[
+    {name:'dragon',   cx:-0.7269,cy:0.1889},
+    {name:'basilica', cx:-1,      cy:0},
+    {name:'rabbit',   cx:-0.123,  cy:0.745},
+    {name:'siegel',   cx:0.285,   cy:0.01},
+    {name:'sanmarco', cx:-0.75,   cy:0},
+    {name:'dendrite', cx:0,       cy:1},
+    {name:'spiral',   cx:-0.745,  cy:0.113},
+    {name:'galaxy',   cx:-0.8,    cy:0.156},
+    {name:'snowflake',cx:0.4,     cy:0.4}
+  ];
+  let presetIdx=0;
+
+  // === initial c: from URL hash if present, else default ===
+  const initC={cx:PRESETS[0].cx,cy:PRESETS[0].cy};
+  const hashMatch=location.hash.match(/^#?c=(-?\d*\.?\d+),(-?\d*\.?\d+)$/);
+  if(hashMatch){
+    const a=parseFloat(hashMatch[1]),b=parseFloat(hashMatch[2]);
+    if(!isNaN(a)&&!isNaN(b)&&Math.abs(a)<=2&&Math.abs(b)<=2){initC.cx=a;initC.cy=b}
+  }
+  cx=initC.cx;cy=initC.cy;tx=cx;ty=cy;
+
+  // === palettes ===
+  const PALETTES=['hsv','fire','ice','mono','retro'];
+  const paletteFire=(t)=>[255,Math.min(255,t*650|0),Math.max(0,(t-.6)*500|0)];
+  const paletteIce=(t)=>[Math.max(0,(t-.7)*900|0),Math.min(255,(100+t*220)|0),255];
+  const paletteMono=(t)=>(t>=1)?[0,0,0]:[(1-t)*255|0,(1-t)*255|0,(1-t)*255|0];
+  const paletteRetro=(t)=>{
+    const p=[[40,20,80],[120,30,130],[200,40,130],[240,100,60],[255,220,50]];
+    const i=Math.min(p.length-1,Math.floor(t*p.length));
+    return p[i];
+  };
+  const colorAt=(i,max,time)=>{
+    if(i>=max)return[0,0,0];
+    const t=i/max;
+    const p=PALETTES[paletteIdx];
+    if(p==='hsv')   return hsv(t*360+time*.04,.85,.95-t*.6);
+    if(p==='fire')  return paletteFire(t);
+    if(p==='ice')   return paletteIce(t);
+    if(p==='mono')  return paletteMono(t);
+    if(p==='retro') return paletteRetro(t);
+    return[0,0,0];
+  };
+  const hsv=(h,s,v)=>{
+    h=((h%360)+360)%360;
+    const c=v*s,x=c*(1-Math.abs(h/60%2-1)),m=v-c;
+    let r,g,b;
+    if(h<60)[r,g,b]=[c,x,0];
+    else if(h<120)[r,g,b]=[x,c,0];
+    else if(h<180)[r,g,b]=[0,c,x];
+    else if(h<240)[r,g,b]=[0,x,c];
+    else if(h<300)[r,g,b]=[x,0,c];
+    else[r,g,b]=[c,0,x];
+    return[(r+m)*255|0,(g+m)*255|0,(b+m)*255|0];
+  };
+  const R=()=>{
+    W=c.width=innerWidth;H=c.height=innerHeight;
+    s=1.5/Math.min(W,H);s0=s;
+    img=x.createImageData(W,H);render();
+  };
+  const render=()=>{
+    const d=img.data,t=performance.now()*.04;
+    for(let py=0;py<H;py++){
+      const y0=(py-H/2)*s;
+      for(let px=0;px<W;px++){
+        const X0=(px-W/2)*s,i0=(py*W+px)*4;
+        let zX=X0,zY=y0,i=0;
+        while(i<maxI&&zX*zX+zY*zY<4){
+          const xt=zX*zX-zY*zY+cx;
+          zY=2*zX*zY+cy;zX=xt;i++;
+        }
+        if(i===maxI){d[i0]=d[i0+1]=d[i0+2]=0}
+        else{const[r,g,b]=colorAt(i,maxI,t);d[i0]=r;d[i0+1]=g;d[i0+2]=b}
+        d[i0+3]=255;
+      }
+    }
+    x.putImageData(img,0,0);
+  };
+  const autoStep=(now)=>{
+    if(!autoMorph||now<userOverrideUntil)return;
+    morphPhase+=.016*.0008;
+    tx=1.2*Math.sin(morphPhase*.7);
+    ty=1.2*Math.sin(morphPhase*1.1+1.3);
+  };
+  const T=(X,Y,now)=>{
+    tx=(X-W/2)*s;ty=(Y-H/2)*s;
+    userOverrideUntil=now+2000;
+  };
+  const maybeUpdateHash=()=>{
+    const now=performance.now();
+    if(now-lastHash<800)return;
+    lastHash=now;
+    history.replaceState(null,'','#c='+cx.toFixed(4)+','+cy.toFixed(4));
+  };
+  const tick=now=>{
+    autoStep(now);
+    const k=now<userOverrideUntil?.1:.04;
+    cx+=(tx-cx)*k;cy+=(ty-cy)*k;
+    render();
+    cxyEl.textContent='c = '+cx.toFixed(3)+', '+cy.toFixed(3);
+    n++;if(now-t0>=500){fpsEl.textContent=Math.round(n*1000/(now-t0));n=0;t0=now}
+    maybeUpdateHash();
+    requestAnimationFrame(tick);
+  };
+  // === input ===
+  const hideIntro=()=>{if(introEl){introEl.classList.add('hide');setTimeout(()=>introEl.remove(),1000)}};
+  c.addEventListener('mousedown',e=>{drag=true;hideIntro();unlockAudio();T(e.clientX,e.clientY,performance.now())});
+  addEventListener('mousemove',e=>{if(drag)T(e.clientX,e.clientY,performance.now())});
+  addEventListener('mouseup',()=>drag=false);
+  c.addEventListener('touchstart',e=>{
+    e.preventDefault();hideIntro();unlockAudio();
+    if(e.touches.length===1){drag=true;T(e.touches[0].clientX,e.touches[0].clientY,performance.now())}
+    else if(e.touches.length===2){
+      drag=false;
+      const dx=e.touches[0].clientX-e.touches[1].clientX,
+            dy=e.touches[0].clientY-e.touches[1].clientY;
+      p0=Math.hypot(dx,dy);s0=s;
+    }
+  },{passive:false});
+  c.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    if(e.touches.length===1&&drag)T(e.touches[0].clientX,e.touches[0].clientY,performance.now());
+    else if(e.touches.length===2){
+      const dx=e.touches[0].clientX-e.touches[1].clientX,
+            dy=e.touches[0].clientY-e.touches[1].clientY;
+      s=Math.min(.1,Math.max(.0001,s0*p0/Math.hypot(dx,dy)));
+    }
+  },{passive:false});
+  addEventListener('touchend',()=>drag=false);
+  addEventListener('resize',R);
+  setTimeout(hideIntro,5000);
+  // === toast ===
+  let toastTimer=null;
+  const showToast=(msg)=>{
+    toastEl.textContent=msg;
+    toastEl.classList.remove('hide');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toastEl.classList.add('hide'),1600);
+  };
+  // === presets ===
+  const selectPreset=(idx)=>{
+    presetIdx=idx;
+    const p=PRESETS[presetIdx];
+    tx=p.cx;ty=p.cy;
+    userOverrideUntil=performance.now()+4000;
+    showToast('preset: '+p.name);
+  };
+  // === palettes ===
+  const cyclePalette=()=>{
+    paletteIdx=(paletteIdx+1)%PALETTES.length;
+    showToast('palette: '+PALETTES[paletteIdx]);
+  };
+  // === screenshot ===
+  const screenshot=()=>{
+    c.toBlob(blob=>{
+      if(!blob)return;
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download='cundi-julia-'+Date.now()+'.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      showToast('saved screenshot');
+    },'image/png');
+  };
+  // === help modal ===
+  const openHelp=()=>helpEl.classList.remove('hide');
+  const closeHelp=()=>helpEl.classList.add('hide');
+  helpEl.addEventListener('click',e=>{if(e.target===helpEl)closeHelp()});
+  // === keyboard ===
+  addEventListener('keydown',e=>{
+    unlockAudio();
+    // Help modal: only ?/Escape toggle/close it
+    if(!helpEl.classList.contains('hide')){
+      if(e.key==='?'||e.key==='Escape')closeHelp();
+      return;
+    }
+    if(e.key==='?'){e.preventDefault();openHelp();return}
+    if(e.code==='Space'){
+      e.preventDefault();
+      autoMorph=!autoMorph;
+      modeEl.textContent=autoMorph?'auto':'off';
+      dotEl.className='dot '+(autoMorph?'on':'off');
+    } else if(e.key==='m'||e.key==='M'){
+      toggleMusic();
+    } else if(e.key==='p'||e.key==='P'){
+      cyclePalette();
+    } else if(e.key==='s'||e.key==='S'){
+      screenshot();
+    } else if(e.code==='KeyR'){
+      tx=cx=PRESETS[0].cx;ty=cy=PRESETS[0].cy;morphPhase=0;userOverrideUntil=0;
+      showToast('reset');
+    } else if(e.key>='1'&&e.key<='9'){
+      selectPreset(parseInt(e.key,10)-1);
+    }
+  });
+  // === audio (procedural music: kick + bass + lead on Am-F-C-G progression, 80 BPM) ===
+  let actx=null,master=null,musicOn=false;
+  let nextStep=0,nextTime=0,scheduler=null;
+  const TEMPO=80,STEP=60/TEMPO/4; // 16th-note duration in seconds
+  const PROG=[{root:45},{root:41},{root:48},{root:43}]; // Am F C G (C major key), one chord per bar
+  const KICK=[1,0,0,0, 0,0,1,0, 1,0,0,0, 0,1,0,0]; // 4-on-the-floor + 2 syncopated hits
+  const BASS=[0,null,7,null, 0,null,7,null, 0,null,7,null, 0,null,7,null]; // root + 5th, every 8th note
+  const LEAD=[12,null,7,0, null,12,7,0, 12,null,7,0, null,12,7,0]; // octave-5th-root pattern
+  const midiHz=m=>440*Math.pow(2,(m-69)/12);
+  const playKick=t=>{
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(35,t+.12);
+    g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+    o.connect(g).connect(master);o.start(t);o.stop(t+.2);
+  };
+  const playBass=(t,m)=>{
+    const o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();
+    o.type='sawtooth';o.frequency.value=midiHz(m);f.type='lowpass';
+    f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(180,t+.2);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.28);
+    o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+.32);
+  };
+  const playLead=(t,m)=>{
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type='triangle';o.frequency.value=midiHz(m);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);
+    o.connect(g).connect(master);o.start(t);o.stop(t+.5);
+  };
+  const scheduleAhead=()=>{
+    if(!musicOn||!actx)return;
+    while(nextTime<actx.currentTime+.2){
+      const step=nextStep%16,bar=Math.floor(nextStep/16)%PROG.length,chord=PROG[bar];
+      if(KICK[step])playKick(nextTime);
+      if(BASS[step]!=null)playBass(nextTime,chord.root+BASS[step]);
+      if(LEAD[step]!=null)playLead(nextTime,chord.root+LEAD[step]+12);
+      nextTime+=STEP;nextStep++;
+    }
+  };
+  const musicLabelEl=document.getElementById('musiclabel');
+  const unlockAudio=()=>{
+    if(actx)return;
+    try{
+      actx=new(window.AudioContext||window.webkitAudioContext)();
+      musicOn=true;updateMusicHud();
+      // Setup AFTER context is running (modern browsers start AudioContext in 'suspended' state — must resume before currentTime advances, otherwise scheduled ramps never fire)
+      const boot=()=>{
+        master=actx.createGain();master.gain.value=0;master.connect(actx.destination);
+        nextStep=0;nextTime=actx.currentTime+.05;
+        scheduler=setInterval(scheduleAhead,40);
+        const t=actx.currentTime;
+        master.gain.setValueAtTime(0,t);
+        master.gain.linearRampToValueAtTime(.18,t+1.5);
+      };
+      if(actx.state==='suspended'){
+        actx.resume().then(boot).catch(e=>console.warn('audio resume failed',e));
+      } else { boot(); }
+    }catch(e){console.warn('audio init failed',e)}
+  };
+  const updateMusicHud=()=>{
+    if(musicDot)musicDot.className='dot '+(musicOn?'on':'off');
+    if(musicState)musicState.textContent=musicOn?'on':'muted';
+    if(musicLabelEl)musicLabelEl.textContent=musicOn?'music on':'music muted';
+  };
+  const toggleMusic=()=>{
+    unlockAudio();
+    if(!actx||!master)return;
+    musicOn=!musicOn;updateMusicHud();
+    if(musicOn)nextTime=actx.currentTime+.05; // resume scheduling from now (don't skip ahead)
+    const t=actx.currentTime,target=musicOn?.18:0;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value,t);
+    master.gain.linearRampToValueAtTime(target,t+(musicOn?.8:.4));
+  };
+  // === boot ===
+  R();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

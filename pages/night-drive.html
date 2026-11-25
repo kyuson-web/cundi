@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>nightdrive</title>
+<meta name="description" content="Autonomous night drive — optimal racing line, live weather, day/sunset/night, instrumental soundtrack.">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305060a'/%3E%3Cpath d='M6 21h20' stroke='%235cffe0' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='12' r='3.4' fill='%23ff5070'/%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#05060a;overflow:hidden;touch-action:none;font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff}
+canvas#c{display:block;width:100vw;height:100vh}
+
+.hdr{position:fixed;top:0;left:0;padding:calc(clamp(14px,2.6vh,30px) + env(safe-area-inset-top)) clamp(14px,4vw,44px);pointer-events:none;z-index:10;user-select:none;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,transparent 76%)}
+.hdr .title{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(21px,4.4vw,48px);line-height:.95;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+.hdr .title em{font-style:normal;background:linear-gradient(100deg,#5cffe0,#7fa8ff 52%,#ff7ab0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hdr .kicker{font:8.5px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.22em;opacity:.6;margin-top:8px;text-indent:.22em}
+
+/* ---------- icon bar ---------- */
+.menubar{position:fixed;top:calc(clamp(14px,2.6vh,30px) + env(safe-area-inset-top));right:clamp(12px,3vw,40px);z-index:16;display:flex;gap:7px}
+.iconbtn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#cfe0ff;background:rgba(10,14,22,.8);border:1px solid rgba(255,255,255,.15);border-radius:3px;cursor:pointer;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:.18s;padding:0}
+.iconbtn svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:0}
+.iconbtn:hover{border-color:#5cffe0;color:#fff}
+.iconbtn.on{color:#05060a;background:#5cffe0;border-color:#5cffe0}
+
+/* ---------- panels ---------- */
+.panels{position:fixed;top:calc(clamp(58px,11vh,88px) + env(safe-area-inset-top));right:clamp(12px,3vw,40px);z-index:15;width:206px;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-height:min(58vh,540px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:opacity .22s ease, transform .22s ease}
+.panels::-webkit-scrollbar{display:none}
+.panels.hidden{opacity:0;transform:translateX(14px) scale(.97);pointer-events:none;visibility:hidden}
+.panels.collapsed .panel{border-color:rgba(92,255,224,.28)}
+.panel{position:static;width:100%;pointer-events:auto;padding:12px 13px;background:rgba(8,11,18,.82);border:1px solid rgba(255,255,255,.12);border-radius:3px;backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.panel.hidden{display:none}
+.panel .lbl{font:8px/1 ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;opacity:.48;margin-bottom:7px}
+.panel .btns{display:flex;gap:4px}
+.panel button{flex:1 1 0;min-width:0;font:8px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#c9d8f0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);padding:9px 2px;border-radius:2px;cursor:pointer;transition:.16s;text-align:center}
+.panel button:hover{border-color:#5cffe0;color:#fff;background:rgba(92,255,224,.12)}
+.panel button.on{color:#05060a;background:linear-gradient(180deg,#6effea,#3ee6d0);border-color:#5cffe0;font-weight:700;box-shadow:0 0 12px rgba(92,255,224,.26)}
+.panel button.accent{color:#ffd479;border-color:rgba(255,212,121,.4)}
+.panel button.accent:hover{border-color:#ffd479;color:#fff;background:rgba(255,212,121,.14)}
+.panel .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);margin:9px 0}
+
+/* ---------- music ---------- */
+.music .track{font:8.5px/1.35 ui-monospace,monospace;letter-spacing:.06em;opacity:.82;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music .track b{color:#5cffe0}
+.music .row{display:flex;align-items:center;gap:5px}
+.music .mbtn{flex:0 0 auto;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#cfe0ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:50%;cursor:pointer;transition:.16s;padding:0}
+.music .mbtn svg{width:11px;height:11px;fill:currentColor;stroke:none}
+.music .mbtn:hover{color:#05060a;background:#5cffe0;border-color:#5cffe0}
+.music .mbtn.play{width:32px;height:32px;background:rgba(92,255,224,.14);border-color:rgba(92,255,224,.48);color:#5cffe0}
+.music .mbtn.play:hover{background:#5cffe0;color:#05060a}
+.music .prog{flex:1 1 auto;height:3px;background:rgba(255,255,255,.13);border-radius:2px;overflow:hidden;cursor:pointer}
+.music .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5cffe0,#7fa8ff)}
+.music input[type=range]{width:100%;margin-top:8px;accent-color:#5cffe0;height:3px}
+.music .credit{font:7px/1.6 ui-monospace,monospace;opacity:.32;margin-top:7px;letter-spacing:.03em}
+
+/* ---------- hud ---------- */
+.hud{position:fixed;bottom:0;left:0;right:0;padding:10px clamp(14px,4vw,44px) calc(10px + env(safe-area-inset-bottom));font:10.5px/1.6 ui-monospace,Menlo,monospace;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;pointer-events:none;user-select:none;background:linear-gradient(0deg,rgba(0,0,0,.64) 0%,transparent 100%);z-index:10}
+.hud b{font-weight:600}
+.hud .dim{opacity:.46}
+.hud .big{font-size:clamp(19px,3vw,34px);line-height:1;font-weight:700;letter-spacing:-.02em}
+.hud .big span{font-size:.4em;opacity:.55;letter-spacing:.12em;margin-left:5px}
+#mini{position:fixed;left:clamp(14px,4vw,44px);bottom:calc(78px + env(safe-area-inset-bottom));width:112px;height:112px;z-index:11;opacity:.76;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+
+.intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:20;transition:opacity .8s ease}
+.intro.hide{opacity:0}
+.intro .box{background:rgba(6,8,14,.76);padding:22px 30px;border-radius:3px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);text-align:center;max-width:min(90vw,400px)}
+.intro .go{font:11px/1.9 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
+.intro .keys{margin-top:11px;font:9.5px/1.8 ui-monospace,monospace;letter-spacing:.07em;opacity:.5;text-transform:uppercase}
+.intro .blink{display:inline-block;width:6px;height:10px;background:#5cffe0;margin-left:8px;vertical-align:middle;animation:bl 1.1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.err{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(70,10,14,.94);color:#fff;padding:9px 16px;font:11px ui-monospace,monospace;border-radius:2px;display:none;z-index:30;border:1px solid rgba(255,120,130,.4)}
+
+@media (max-width:820px){
+  .panels{width:min(200px,62vw);max-height:min(52vh,420px)}
+  #mini{width:84px;height:84px;bottom:calc(72px + env(safe-area-inset-bottom))}
+  .hdr .kicker{display:none}
+}
+</style>
+<!-- seo:injected -->
+<meta name="description" content="Night drive — an autonomous car tracing the optimal racing line through live weather, day, sunset and night.">
+<link rel="canonical" href="https://cundi.neocities.org/test9">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="cundi">
+<meta property="og:title" content="nightdrive">
+<meta property="og:description" content="Night drive — an autonomous car tracing the optimal racing line through live weather, day, sunset and night.">
+<meta property="og:url" content="https://cundi.neocities.org/test9">
+<meta property="og:image" content="https://cundi.neocities.org/thumbs/nightdrive.webp">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="nightdrive">
+<meta name="twitter:description" content="Night drive — an autonomous car tracing the optimal racing line through live weather, day, sunset and night.">
+<meta name="twitter:image" content="https://cundi.neocities.org/thumbs/nightdrive.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"nightdrive","description":"Night drive — an autonomous car tracing the optimal racing line through live weather, day, sunset and night.","url":"https://cundi.neocities.org/test9","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"cundi","url":"https://cundi.neocities.org/"},"creator":{"@type":"Person","name":"Andrew C","url":"https://cundi.neocities.org/"},"image":"https://cundi.neocities.org/thumbs/nightdrive.webp"}</script>
+<!-- goatcounter: count.js inlined (ISC, goatcounter.com) so the page keeps zero third-party resources -->
+<script data-goatcounter="https://cundi.goatcounter.com/count">// GoatCounter: https://www.goatcounter.com
+// This file is released under the ISC license: https://opensource.org/licenses/ISC
+;(function() {
+	'use strict';
+
+	window.goatcounter = window.goatcounter || {}
+
+	// Load settings from data-goatcounter-settings.
+	var s = document.querySelector('script[data-goatcounter]')
+	if (s && s.dataset.goatcounterSettings) {
+		try         { var set = JSON.parse(s.dataset.goatcounterSettings) }
+		catch (err) { console.error('invalid JSON in data-goatcounter-settings: ' + err) }
+		for (var k in set)
+			if (['no_onload', 'no_events', 'allow_local', 'allow_frame', 'path', 'title', 'referrer', 'event'].indexOf(k) > -1)
+				window.goatcounter[k] = set[k]
+	}
+
+	var enc = encodeURIComponent
+
+	// Get all data we're going to send off to the counter endpoint.
+	window.goatcounter.get_data = function(vars) {
+		vars = vars || {}
+		var data = {
+			p: (vars.path     === undefined ? goatcounter.path     : vars.path),
+			r: (vars.referrer === undefined ? goatcounter.referrer : vars.referrer),
+			t: (vars.title    === undefined ? goatcounter.title    : vars.title),
+			e: !!(vars.event || goatcounter.event),
+			s: window.screen.width,
+			b: is_bot(),
+			q: location.search,
+		}
+
+		var rcb, pcb, tcb  // Save callbacks to apply later.
+		if (typeof(data.r) === 'function') rcb = data.r
+		if (typeof(data.t) === 'function') tcb = data.t
+		if (typeof(data.p) === 'function') pcb = data.p
+
+		if (is_empty(data.r)) data.r = document.referrer
+		if (is_empty(data.t)) data.t = document.title
+		if (is_empty(data.p)) data.p = get_path()
+		if (vars.no_session) data.ns = (typeof(vars.no_session) === 'function' ? vars.no_session(false) : vars.no_session)
+
+		if (rcb) data.r = rcb(data.r)
+		if (tcb) data.t = tcb(data.t)
+		if (pcb) data.p = pcb(data.p)
+		return data
+	}
+
+	// Check if a value is "empty" for the purpose of get_data().
+	var is_empty = function(v) { return v === null || v === undefined || typeof(v) === 'function' }
+
+	// See if this looks like a bot; there is some additional filtering on the
+	// backend, but these properties can't be fetched from there.
+	var is_bot = function() {
+		// Headless browsers are probably a bot.
+		var w = window, d = document
+		if (w.callPhantom || w._phantom || w.phantom)
+			return 150
+		if (w.__nightmare)
+			return 151
+		if (d.__selenium_unwrapped || d.__webdriver_evaluate || d.__driver_evaluate)
+			return 152
+		if (navigator.webdriver)
+			return 153
+		return 0
+	}
+
+	// Object to urlencoded string, starting with a ?.
+	var urlencode = function(obj) {
+		var p = []
+		for (var k in obj)
+			if (obj[k] !== '' && obj[k] !== null && obj[k] !== undefined && obj[k] !== false)
+				p.push(enc(k) + '=' + enc(obj[k]))
+		return '?' + p.join('&')
+	}
+
+	// Show a warning in the console.
+	var warn = function(msg) {
+		if (console && 'warn' in console)
+			console.warn('goatcounter: ' + msg)
+	}
+
+	// Get the endpoint to send requests to.
+	var get_endpoint = function() {
+		var s = document.querySelector('script[data-goatcounter]')
+		return (s && s.dataset.goatcounter) ? s.dataset.goatcounter : goatcounter.endpoint
+	}
+
+	// Get current path.
+	var get_path = function() {
+		var loc = location,
+			c = document.querySelector('link[rel="canonical"][href]')
+		if (c) {  // May be relative or point to different domain.
+			var a = document.createElement('a')
+			a.href = c.href
+			if (a.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, ''))
+				loc = a
+		}
+		return (loc.pathname + loc.search) || '/'
+	}
+
+	// Run function after DOM is loaded.
+	var on_load = function(f) {
+		if (document.body === null)
+			document.addEventListener('DOMContentLoaded', function() { f() }, false)
+		else
+			f()
+	}
+
+	// Filter some requests that we (probably) don't want to count.
+	window.goatcounter.filter = function() {
+		if ('visibilityState' in document && document.visibilityState === 'prerender')
+			return 'visibilityState'
+		if (!goatcounter.allow_frame && location !== parent.location)
+			return 'frame'
+		if (!goatcounter.allow_local && location.hostname.match(/(localhost$|^127\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\.|^192\.168\.|^0\.0\.0\.0$)/))
+			return 'localhost'
+		if (!goatcounter.allow_local && location.protocol === 'file:')
+			return 'localfile'
+		if (localStorage && localStorage.getItem('skipgc') === 't')
+			return 'disabled with #toggle-goatcounter'
+		return false
+	}
+
+	// Get URL to send to GoatCounter.
+	window.goatcounter.url = function(vars) {
+		var data = window.goatcounter.get_data(vars || {})
+		if (data.p === null)  // null from user callback.
+			return
+		data.rnd = Math.random().toString(36).substr(2, 5)  // Browsers don't always listen to Cache-Control.
+
+		var endpoint = get_endpoint()
+		if (!endpoint)
+			return warn('no endpoint found')
+
+		return endpoint + urlencode(data)
+	}
+
+	// Count a hit.
+	window.goatcounter.count = function(vars) {
+		var f = goatcounter.filter()
+		if (f)
+			return warn('not counting because of: ' + f)
+		var url = goatcounter.url(vars)
+		if (!url)
+			return warn('not counting because path callback returned null')
+
+		if (!navigator || !navigator.sendBeacon || !navigator.sendBeacon(url)) {
+			// This mostly fails due to being blocked by CSP; try again with an
+			// image-based fallback.
+			var img = document.createElement('img')
+			img.src = url
+			img.style.position = 'absolute'  // Affect layout less.
+			img.style.bottom = '0px'
+			img.style.width = '1px'
+			img.style.height = '1px'
+			img.loading = 'eager'
+			img.setAttribute('alt', '')
+			img.setAttribute('aria-hidden', 'true')
+
+			var rm = function() { if (img && img.parentNode) img.parentNode.removeChild(img) }
+			img.addEventListener('load', rm, false)
+			document.body.appendChild(img)
+		}
+	}
+
+	// Get a query parameter.
+	window.goatcounter.get_query = function(name) {
+		var s = location.search.substr(1).split('&')
+		for (var i = 0; i < s.length; i++)
+			if (s[i].toLowerCase().indexOf(name.toLowerCase() + '=') === 0)
+				return s[i].substr(name.length + 1)
+	}
+
+	// Track click events.
+	window.goatcounter.bind_events = function() {
+		if (!document.querySelectorAll)  // Just in case someone uses an ancient browser.
+			return
+
+		var send = function(elem) {
+			return function() {
+				goatcounter.count({
+					event:      true,
+					path:       (elem.dataset.goatcounterClick || elem.name || elem.id || ''),
+					title:      (elem.dataset.goatcounterTitle || elem.title || (elem.innerHTML || '').substr(0, 200) || ''),
+					referrer:   (elem.dataset.goatcounterReferrer || elem.dataset.goatcounterReferral || ''),
+					no_session: ['1', 't', 'true'].indexOf((elem.dataset.goatcounterNoSession || '').toLowerCase()) !== -1,
+				})
+			}
+		}
+
+		Array.prototype.slice.call(document.querySelectorAll("*[data-goatcounter-click]")).forEach(function(elem) {
+			if (elem.dataset.goatcounterBound)
+				return
+			var f = send(elem)
+			elem.addEventListener('click', f, false)
+			elem.addEventListener('auxclick', f, false)  // Middle click.
+			elem.dataset.goatcounterBound = 'true'
+		})
+	}
+
+	// Add a "visitor counter" frame or image.
+	window.goatcounter.visit_count = function(opt) {
+		on_load(function() {
+			opt        = opt        || {}
+			opt.type   = opt.type   || 'html'
+			opt.append = opt.append || 'body'
+			opt.path   = opt.path   || get_path()
+			opt.attr   = opt.attr   || {width: '200', height: (opt.no_branding ? '60' : '80')}
+
+			opt.attr['src'] = get_endpoint() + 'er/' + enc(opt.path) + '.' + enc(opt.type) + '?'
+			if (opt.no_branding) opt.attr['src'] += '&no_branding=1'
+			if (opt.style)       opt.attr['src'] += '&style=' + enc(opt.style)
+			if (opt.start)       opt.attr['src'] += '&start=' + enc(opt.start)
+			if (opt.end)         opt.attr['src'] += '&end='   + enc(opt.end)
+
+			var tag = {png: 'img', svg: 'img', html: 'iframe'}[opt.type]
+			if (!tag)
+				return warn('visit_count: unknown type: ' + opt.type)
+
+			if (opt.type === 'html') {
+				opt.attr['frameborder'] = '0'
+				opt.attr['scrolling']   = 'no'
+			}
+
+			var d = document.createElement(tag)
+			for (var k in opt.attr)
+				d.setAttribute(k, opt.attr[k])
+
+			var p = document.querySelector(opt.append)
+			if (!p)
+				return warn('visit_count: element to append to not found: ' + opt.append)
+			p.appendChild(d)
+		})
+	}
+
+	// Make it easy to skip your own views.
+	if (location.hash === '#toggle-goatcounter') {
+		if (localStorage.getItem('skipgc') === 't') {
+			localStorage.removeItem('skipgc', 't')
+			alert('GoatCounter tracking is now ENABLED in this browser.')
+		}
+		else {
+			localStorage.setItem('skipgc', 't')
+			alert('GoatCounter tracking is now DISABLED in this browser until ' + location + ' is loaded again.')
+		}
+	}
+
+	if (!goatcounter.no_onload)
+		on_load(function() {
+			// 1. Page is visible, count request.
+			// 2. Page is not yet visible; wait until it switches to 'visible' and count.
+			// See #487
+			if (!('visibilityState' in document) || document.visibilityState === 'visible')
+				goatcounter.count()
+			else {
+				var f = function(e) {
+					if (document.visibilityState !== 'visible')
+						return
+					document.removeEventListener('visibilitychange', f)
+					goatcounter.count()
+				}
+				document.addEventListener('visibilitychange', f)
+			}
+
+			if (!goatcounter.no_events)
+				goatcounter.bind_events()
+		})
+})();
+</script>
+</head>
+<body><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Night drive — autonomous racing line</h1>
+<canvas id="c"></canvas>
+
+<header class="hdr">
+<div class="title">night<em>drive</em></div>
+<div class="kicker">autonomous · optimal line · live weather</div>
+</header>
+
+<div class="menubar">
+<button class="iconbtn" id="btnMenu" type="button" title="toggle menu" aria-label="toggle menu"><svg viewBox="0 0 16 16"><path d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z"/></svg></button>
+<button class="iconbtn" id="btnSound" type="button" title="toggle sound" aria-label="toggle sound"><svg viewBox="0 0 16 16"><path d="M7 2L3 5.5H1v5h2L7 14z"/><path d="M10 5.2a4 4 0 010 5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.2 3a7 7 0 010 10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+</div>
+
+<div class="panels hidden" id="panels">
+<div class="panel">
+  <div class="section">
+    <div class="lbl">CAMERA</div>
+    <div class="btns">
+      <button data-cam="0" class="on">CHASE</button>
+      <button data-cam="1">BROADCAST</button>
+      <button data-cam="2">DRONE</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="lbl">WEATHER</div>
+    <div class="btns">
+      <button data-w="0" class="on">CLEAR</button>
+      <button data-w="1">RAIN</button>
+      <button data-w="2">SNOW</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="lbl">TIME</div>
+    <div class="btns">
+      <button data-t="0" class="on">DAY</button>
+      <button data-t="1">SUNSET</button>
+      <button data-t="2">NIGHT</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="lbl">TRACK</div>
+    <div class="btns">
+      <button id="regen">⟳ NEW</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="lbl">CAR</div>
+    <div class="btns">
+      <button id="carPrev">&#9664;</button>
+      <button id="carNext">&#9654;</button>
+    </div>
+    <div style="font:8.5px/1.35 ui-monospace,monospace;opacity:.82;margin-top:7px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="carName">race</div>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="lbl">MORE</div>
+    <div class="btns">
+      <button id="extrasBtn" class="accent">+ ADD-ONS</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel hidden" id="extras">
+  <div class="section">
+    <div class="lbl">EXTRAS</div>
+    <div class="btns">
+      <button id="xTrail" class="accent">TRAIL</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="lbl">LAP</div>
+    <div class="btns">
+      <button id="xReset" class="accent">RESET</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel music" id="music">
+  <div class="section">
+    <div class="lbl">SOUNDTRACK</div>
+    <div class="track" id="trkName">—</div>
+    <div class="row">
+      <button class="mbtn" id="mPrev" type="button" aria-label="previous track"><svg viewBox="0 0 16 16"><path d="M3 2h2.4v12H3zM14 2.6v10.8L6.2 8z"/></svg></button>
+      <button class="mbtn play" id="mPlay" type="button" aria-label="play"><svg viewBox="0 0 16 16"><path d="M4 2.4v11.2L13.4 8z"/></svg></button>
+      <button class="mbtn" id="mNext" type="button" aria-label="next track"><svg viewBox="0 0 16 16"><path d="M10.6 2H13v12h-2.4zM2 2.6v10.8L9.8 8z"/></svg></button>
+      <div class="prog" id="mProg"><i id="mBar"></i></div>
+    </div>
+    <input id="mVol" type="range" min="0" max="100" value="55" aria-label="music volume">
+    <div class="credit">Instrumental · CC BY 4.0 · Internet Archive — Nihilore / LFZ / M0ky</div>
+<div class="credit">Car · Kenney Car Kit — CC0 1.0 · kenney.nl</div>
+  </div>
+</div>
+</div>
+
+<canvas id="mini" width="224" height="224"></canvas>
+
+<div class="hud">
+<div>
+<div class="big"><b id="spd">0</b><span>km/h</span></div>
+<div class="dim" style="margin-top:4px">lap <b id="lap">1</b> · <span id="lapTime">0:00.0</span> · line <span id="act">0.0m</span></div>
+</div>
+<div style="text-align:right">
+<div><b id="camName">CHASE</b> · <span id="wxName">CLEAR</span> · <span id="tName">DAY</span></div>
+<div class="dim" style="margin-top:4px">fps <b id="fps">--</b> · <span id="draw">--</span></div>
+<div class="dim" style="margin-top:3px" id="audioState">audio on · M to mute</div>
+</div>
+</div>
+
+<div class="intro" id="intro"><div class="box">
+<div class="go">click or tap to begin<span class="blink"></span></div>
+<div class="keys">autopilot · no driving needed<br>C camera · M mute · R new track · [ ] car</div>
+</div></div>
+
+<div class="err" id="err"></div>
+
+<audio id="au" preload="none"></audio>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const errEl = document.getElementById('err');
+function showErr(m){ errEl.textContent = m; errEl.style.display = 'block'; console.warn(m); }
+window.addEventListener('error', function(e){ showErr('script: ' + (e.message || e.error)); });
+window.addEventListener('unhandledrejection', function(e){ showErr('rej: ' + ((e.reason && e.reason.message) || e.reason)); });
+
+const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const cvs = document.getElementById('c');
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, powerPreference: 'high-performance', stencil: false });
+} catch (e) {
+  showErr('webgl unavailable - ' + e.message);
+  document.getElementById('intro').classList.add('hide');
+}
+if (renderer) { init(); }
+
+function init(){
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 900);
+camera.position.set(0, 12, 30);
+function sizeRenderer(){
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', sizeRenderer);
+
+const MODE_NAME = ['CHASE','BROADCAST','DRONE'];
+const WX_NAME = ['CLEAR','RAIN','SNOW'];
+const TOD_NAME = ['DAY','SUNSET','NIGHT'];
+
+const state = {
+  cam: 0, weather: 0, tod: 0,
+  trail: false, sound: true,
+  lampF: 0,
+  paused: false,
+  lap: 1, lapStart: performance.now(), best: 0
+};
+
+const car = {
+  t: 0, speed: 0,
+  lat: 0, latTarget: 0, latV: 0,
+  lineLat: 0,
+  slip: 0, longAcc: 0, latAcc: 0, latAccPrev: 0,
+  jerk: 0, wheelSpin: 0, overtakeUntil: 0
+};
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fb6d8);
+scene.fog = new THREE.FogExp2(0x9dc0dd, 0.0034);
+
+const hemi = new THREE.HemisphereLight(0xbcd8f0, 0x2a2c30, 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.5);
+sun.position.set(80, 120, 40);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 420;
+sun.shadow.camera.left = -130;
+sun.shadow.camera.right = 130;
+sun.shadow.camera.top = 130;
+sun.shadow.camera.bottom = -130;
+sun.shadow.bias = -0.0008;
+/* road is no longer planar (hills + camber), so depth-only bias self-shadows it
+   in bands. normalBias offsets along the surface normal. The old value 0.06 sat
+   below the ~0.25 this comment itself demanded; the real banding cause was
+   the inverted ribbon winding + per-triangle normals, both fixed above. */
+sun.shadow.normalBias = 0.25;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0x8fb0e0, 0.45);
+fill.position.set(-60, 40, -70);
+scene.add(fill);
+/* rim light from behind for edge separation on the car and kerbs */
+const rim = new THREE.DirectionalLight(0xbcd8f0, 0.5);
+rim.position.set(-30, 18, -90);
+scene.add(rim);
+
+const skyMat = new THREE.MeshBasicMaterial({ color: 0x8fb6d8, side: THREE.BackSide, fog: false, depthWrite: false });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 20), skyMat);
+scene.add(sky);
+
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x2c3320, roughness: 0.95 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(560, 64), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.06;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const trackGroup = new THREE.Group();
+scene.add(trackGroup);
+
+let curve = null;
+let trackLength = 0;
+let trackSeed = 20261021;
+const ROAD_W = 11;
+const LINE_N = 240;
+let curvArr = new Float32Array(LINE_N);
+let lineArr = new Float32Array(LINE_N);
+let bankArr = new Float32Array(LINE_N);
+let GROUND_Y = -12;
+const MAX_BANK = 0.155;
+function bankAt(t){
+  /* must interpolate: the ribbon is built at 420 segments but bank is stored at
+     LINE_N, so a nearest-neighbour lookup yields a step function and every
+     step shows up as a lighting band across the road. */
+  const f = (((t % 1) + 1) % 1) * LINE_N;
+  const i0 = Math.floor(f) % LINE_N;
+  const i1 = (i0 + 1) % LINE_N;
+  const a = bankArr[i0], b = bankArr[i1];
+  return a + (b - a) * (f - Math.floor(f));
+}
+/* Width of the terrain shoulder at each track parameter, in metres from the
+   track centreline. Three constraints, all measured from the live curve:
+     - must stay under the local corner radius, or the offset ribbon folds
+     - must stay under half the closest approach of two track parts, or the
+       two shoulders overlap each other
+     - is then smoothed, but never above the fold-safe bound */
+let terrainWidths = null;
+function computeTerrainWidths(cv, samples){
+  const dt = 1 / samples;
+  /* Curvature radius from a SHORT chord. A long chord flattens the corner
+     and over-estimates the radius, which makes the width bound too loose
+     and lets the ribbon fold over itself at the hairpin. */
+  const raw = new Float32Array(samples);
+  for (let i = 0; i < samples; i++){
+    const t = i / samples;
+    const p0 = cv.getPointAt((t - 2*dt + 1) % 1);
+    const p1 = cv.getPointAt(t);
+    const p2 = cv.getPointAt((t + 2*dt) % 1);
+    const ab = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+    const bc = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+    const ca = Math.hypot(p0.x - p2.x, p0.z - p2.z);
+    const area = Math.abs((p1.x - p0.x) * (p2.z - p0.z) - (p2.x - p0.x) * (p1.z - p0.z)) / 2;
+    raw[i] = area < 1e-9 ? 1e9 : (ab * bc * ca) / (4 * area);
+  }
+  /* closest approach of two track parts. Use a TIGHT separation threshold:
+     the wider the separation, the further apart the parts are, and a loose
+     threshold lets the two shoulders overlap each other. */
+  let selfMin = 1e9;
+  const N = 400, gap = Math.floor(N * 0.08), pts = [];
+  for (let i = 0; i < N; i++) pts.push(cv.getPointAt(i / N));
+  for (let i = 0; i < N; i++){
+    for (let j = i + gap; j <= N - gap; j++){
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].z - pts[j].z);
+      if (d < selfMin) selfMin = d;
+    }
+  }
+  const globalCap = Math.max(14, selfMin / 2 - 6);
+  const bound = new Float32Array(samples);
+  for (let i = 0; i < samples; i++){
+    let m = 1e9;
+    for (let k = -24; k <= 24; k++) m = Math.min(m, raw[(i + k + samples) % samples]);
+    bound[i] = Math.min(globalCap, Math.max(14, 0.7 * m - 1));
+  }
+  const sm = new Float32Array(samples);
+  for (let i = 0; i < samples; i++){
+    let s = 0;
+    for (let k = -3; k <= 3; k++) s += bound[(i + k + samples) % samples];
+    sm[i] = Math.min(bound[i], s / 7);
+  }
+  terrainWidths = sm;
+}
+function widthAt(t){
+  if (!terrainWidths) return 28;
+  const n = terrainWidths.length;
+  const f = (((t % 1) + 1) % 1) * n;
+  const i0 = Math.floor(f) % n, i1 = (i0 + 1) % n;
+  return terrainWidths[i0] + (terrainWidths[i1] - terrainWidths[i0]) * (f - Math.floor(f));
+}
+/* Height of the ground surface at track parameter t and signed lateral offset
+   off. At the road edge it is the banked road plane itself, so the kerb and the
+   shoulder line up with the road; further out it ramps down to the flat plain
+   over the terrain width. Trees / stands / lampposts are placed with this
+   same function, so they stand on the surface instead of hovering over it. */
+/* The rendered terrain surface. This is EXACTLY what buildTerrain() draws:
+   the same rings, the same heights, linearly interpolated between rings.
+   Props are placed with this function, so they always land on the surface
+   instead of on an analytic curve the mesh only approximates. */
+const TERRAIN_RINGS = 8;
+function terrainRingOffset(t, j){
+  const W = widthAt(t), hw = ROAD_W/2;
+  return hw + (W - hw) * (j / (TERRAIN_RINGS - 1));
+}
+function terrainSurfaceY(t, off){
+  const a = Math.abs(off);
+  const W = widthAt(t), hw = ROAD_W/2;
+  const p = curve.getPointAt(((t % 1) + 1) % 1);
+  /* on the road itself */
+  if (a <= hw) return p.y + off * Math.tan(bankAt(t));
+  /* beyond the shoulder: the flat plain */
+  if (a >= W) return GROUND_Y;
+  const s = off < 0 ? -1 : 1;
+  for (let j = 0; j < TERRAIN_RINGS - 1; j++){
+    const o0 = terrainRingOffset(t, j), o1 = terrainRingOffset(t, j + 1);
+    if (a <= o1){
+      const y0 = groundYAt(t, s * o0), y1 = groundYAt(t, s * o1);
+      const u = (a - o0) / Math.max(1e-6, o1 - o0);
+      return y0 + (y1 - y0) * u;
+    }
+  }
+  return GROUND_Y;
+}
+/* The road is a tilted plane. These give its height and its longitudinal
+   slope at a track parameter, so the car can sit ON the road instead of at the
+   centreline height. buildRibbon(): height(off) = p.y + lift + off*tan(bank). */
+function roadSurfaceY(t, off){
+  const p = curve.getPointAt(((t % 1) + 1) % 1);
+  return p.y + 0.02 + off * Math.tan(bankAt(t));
+}
+/* Rise per metre along the track, positive when the road climbs ahead. */
+function roadSlope(t){
+  const h = 0.004;
+  const tt = ((t % 1) + 1) % 1;
+  const pa = curve.getPointAt(((tt - h) % 1 + 1) % 1);
+  const pb = curve.getPointAt((tt + h) % 1);
+  return (pb.y - pa.y) / (2 * h * trackLength);
+}
+
+function groundYAt(t, off){
+  const p = curve.getPointAt(((t % 1) + 1) % 1);
+  const hw = ROAD_W/2;
+  const h0 = p.y + off * Math.tan(bankAt(t));
+  const span = Math.max(1, widthAt(t) - hw);
+  let k = Math.min(1, Math.max(0, (Math.abs(off) - hw) / span));
+  k = k * k * (3 - 2 * k);
+  return h0 * (1 - k) + GROUND_Y * k;
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function buildRibbon(cv, width, segs, lift, useBank){
+  const pos = [], uv = [], idx = [];
+  const up = new THREE.Vector3(0,1,0);
+  const side = new THREE.Vector3();
+  for (let i = 0; i <= segs; i++){
+    const t = i / segs;
+    const p = cv.getPointAt(t);
+    const tan = cv.getTangentAt(t);
+    side.crossVectors(tan, up).normalize();
+    const hw = width/2;
+    const dy = useBank ? Math.tan(bankAt(t)) * hw : 0;
+    pos.push(p.x - side.x*hw, p.y + lift - dy, p.z - side.z*hw,
+             p.x + side.x*hw, p.y + lift + dy, p.z + side.z*hw);
+    uv.push(0, t*trackLength/7, 1, t*trackLength/7);
+    /* winding (a, a+1, a+2) puts the face normal UP. The old order
+       (a, a+2, a+1) pointed it DOWN, so FrontSide culled the road and
+       normalBias pushed the shadow lookup into the surface. */
+    if (i < segs){ const a = i*2; idx.push(a, a+1, a+2, a+1, a+3, a+2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  /* index BEFORE normals: computeVertexNormals() on an unindexed geometry
+     gives every triangle its own flat normal, which shaded the ribbon as
+     visible facets and made the shadow acne read as hard stripes. */
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/* Kerbs are alternating blocks along the two road edges. They used to be two
+   full-width ribbons stacked at the same lift, which z-fought: flat normals
+   hid it, real normals made it obvious. Blocks at the edges also read better. */
+function buildKerb(cv, segs, inW, outW, lift, parity){
+  const pos = [], idx = [];
+  const up = new THREE.Vector3(0,1,0);
+  const side = new THREE.Vector3();
+  for (let i = parity; i < segs; i += 2){
+    const t0 = i / segs, t1 = (i + 1) / segs;
+    const p0 = cv.getPointAt(t0), p1 = cv.getPointAt(t1);
+    const tan = cv.getTangentAt(t0);
+    side.crossVectors(tan, up).normalize();
+    const d0 = Math.tan(bankAt(t0));
+    const d1 = Math.tan(bankAt(t1));
+    for (let s = -1; s <= 1; s += 2){
+      const b = pos.length / 3;
+      pos.push(p0.x - side.x*inW*s,  p0.y + lift - d0*inW*s,  p0.z - side.z*inW*s);
+      pos.push(p0.x - side.x*outW*s, p0.y + lift - d0*outW*s, p0.z - side.z*outW*s);
+      pos.push(p1.x - side.x*inW*s,  p1.y + lift - d1*inW*s,  p1.z - side.z*inW*s);
+      pos.push(p1.x - side.x*outW*s, p1.y + lift - d1*outW*s, p1.z - side.z*outW*s);
+      /* the two kerb sides are mirrored, so one index order leaves the s<0
+         side's face normals pointing DOWN. Flip it so both face up. */
+      if (s < 0) idx.push(b, b+1, b+2, b+1, b+3, b+2);
+      else        idx.push(b, b+2, b+1, b+1, b+2, b+3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/* Terrain shoulder: the strip of ground on both sides of the road that connects
+   the road edge to the flat plain. Without it the road sat 7-20 m above the
+   ground disc with nothing in between, and every prop hovered in the void.
+   Inner ring shares the road's edge positions (no seam); heights come from
+   groundYAt(), the same function that places the props. Winding mirrors the
+   road: right side (a,b,c), left side reversed, so both faces point up. */
+function buildTerrain(cv, segs){
+  const hw = ROAD_W/2, RINGS = TERRAIN_RINGS;
+  const pos = [], idx = [];
+  const up = new THREE.Vector3(0,1,0);
+  const side = new THREE.Vector3();
+  for (let sgn = -1; sgn <= 1; sgn += 2){
+    const base = pos.length / 3;
+    for (let i = 0; i <= segs; i++){
+      const t = i / segs;
+      const p = cv.getPointAt(t);
+      const tan = cv.getTangentAt(t);
+      side.crossVectors(tan, up).normalize();
+      const W = widthAt(t);
+      for (let j = 0; j < RINGS; j++){
+        const off = sgn * terrainRingOffset(t, j);
+        /* outer ring dips under the plain disc so the two never z-fight */
+        const y = (j === RINGS - 1) ? GROUND_Y - 0.02 : groundYAt(t, off);
+        pos.push(p.x + side.x * off, y, p.z + side.z * off);
+      }
+    }
+    for (let i = 0; i < segs; i++){
+      for (let j = 0; j < RINGS - 1; j++){
+        const A = base + i*RINGS + j;
+        const B = base + i*RINGS + j + 1;
+        const C = base + (i+1)*RINGS + j;
+        const D = base + (i+1)*RINGS + j + 1;
+        if (sgn > 0) idx.push(A, B, C, B, D, C);
+        else        idx.push(A, C, B, B, C, D);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.92, metalness: 0, side: THREE.FrontSide });
+const kerbMatA = new THREE.MeshStandardMaterial({ color: 0xd8404a, roughness: 0.7, side: THREE.DoubleSide });
+const kerbMatB = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, roughness: 0.7, side: THREE.DoubleSide });
+
+function clearTrack(){
+  while (trackGroup.children.length){
+    const c = trackGroup.children.pop();
+    if (c.geometry) c.geometry.dispose();
+  }
+}
+
+function computeRacingLine(){
+  /* signed curvature in rad/metre (old code kept rad-per-sample and then ran
+     5x 13-wide box blurs, which averaged the signal toward zero - that is why the
+     car hugged the centre line instead of cutting apexes) */
+  const ds = Math.max(trackLength / LINE_N, 1e-4);
+  let prevAng = null;
+  for (let i = 0; i < LINE_N; i++){
+    const tan = curve.getTangentAt(i / LINE_N);
+    const a = Math.atan2(tan.x, tan.z);
+    if (prevAng === null){ curvArr[i] = 0; }
+    else {
+      let d = a - prevAng;
+      while (d > Math.PI) d -= Math.PI*2;
+      while (d < -Math.PI) d += Math.PI*2;
+      curvArr[i] = d / ds;
+    }
+    prevAng = a;
+  }
+  /* light denoise only - heavy smoothing destroys the corner signal */
+  let s = Float32Array.from(curvArr);
+  for (let pass = 0; pass < 2; pass++){
+    const o = new Float32Array(LINE_N);
+    for (let i = 0; i < LINE_N; i++){
+      o[i] = (s[(i-1+LINE_N) % LINE_N] + s[i]*2 + s[(i+1) % LINE_N]) / 4;
+    }
+    s = o;
+  }
+  /* scale from the track's own 92nd-percentile curvature so gain is
+     independent of track scale */
+  const absSorted = Array.prototype.slice.call(s).map(Math.abs).sort(function(p,q){ return p-q; });
+  const kRef = Math.max(absSorted[Math.floor(absSorted.length * 0.92)], 1e-6);
+  const maxLat = ROAD_W/2 - 1.7;
+  const PREV = 5;
+  for (let i = 0; i < LINE_N; i++){
+    let ahead = 0;
+    for (let j = 1; j <= PREV; j++) ahead += s[(i+j) % LINE_N];
+    /* blend current with a forward preview -> turns in early for a late apex */
+    const blended = (s[i] * 1.6 + ahead / PREV) / 2.6;
+    const norm = Math.tanh(blended / kRef);
+    lineArr[i] = -norm * maxLat;
+  }
+  for (let pass = 0; pass < 2; pass++){
+    const o = new Float32Array(LINE_N);
+    for (let i = 0; i < LINE_N; i++){
+      let sum = 0;
+      for (let q = -2; q <= 2; q++) sum += lineArr[(i+q+LINE_N) % LINE_N];
+      o[i] = sum / 5;
+    }
+    lineArr = o;
+  }
+  /* camber from the same smoothed curvature as the racing line, so the
+     outside of every corner lifts. Sign negated because positive curvature
+     turns toward -side. */
+  for (let i = 0; i < LINE_N; i++){
+    bankArr[i] = -Math.tanh(s[i] / kRef) * MAX_BANK;
+  }
+}
+
+function buildTrack(seed){
+  clearTrack();
+  trackSeed = seed;
+  const rng = mulberry32(seed);
+  const n = 7 + Math.floor(rng() * 4);
+  /* hills: raw heights then a circular box smooth, otherwise centripetal
+     splines kink wherever two control points disagree too sharply */
+  const rawY = [];
+  for (let i = 0; i < n; i++) rawY.push((rng() - 0.5) * 13);
+  const ys = [];
+  for (let i = 0; i < n; i++){
+    const ya = rawY[(i - 1 + n) % n], yb = rawY[i], yc = rawY[(i + 1) % n];
+    ys.push((ya + yb * 2 + yc) / 4);
+  }
+  const pts = [];
+  for (let i = 0; i < n; i++){
+    const a = (i/n) * Math.PI * 2;
+    const r = 105 + rng() * 85;
+    pts.push(new THREE.Vector3(Math.cos(a)*r, ys[i], Math.sin(a)*r*(0.72 + rng()*0.56)));
+  }
+  curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal', 0.5);
+  trackLength = curve.getLength();
+  computeTerrainWidths(curve, 1200);
+  let loY = 1e9;
+  for (let i = 0; i <= 240; i++){
+    const yy = curve.getPointAt(i/240).y;
+    if (yy < loY) loY = yy;
+  }
+  GROUND_Y = loY - 7;
+  ground.position.y = GROUND_Y;
+  computeRacingLine();
+
+  /* 420 segments over ~970 m is a 2.3 m facet, which shades as visible bands
+     from the drone camera. 1300 brings it to roughly 0.75 m. */
+  const SEG = 1300;
+  const road = new THREE.Mesh(buildRibbon(curve, ROAD_W, SEG, 0.02, true), roadMat);
+  road.receiveShadow = true;
+  trackGroup.add(road);
+  const kIn = ROAD_W/2 - 0.15, kOut = ROAD_W/2 + 1.25;
+  trackGroup.add(new THREE.Mesh(buildKerb(curve, 520, kIn, kOut, 0.035, 0), kerbMatA));
+  trackGroup.add(new THREE.Mesh(buildKerb(curve, 520, kIn, kOut, 0.035, 1), kerbMatB));
+  const terrain = new THREE.Mesh(buildTerrain(curve, SEG), groundMat);
+  terrain.receiveShadow = true;
+  trackGroup.add(terrain);
+
+  const p0 = curve.getPointAt(0);
+  const tan0 = curve.getTangentAt(0);
+  const gantry = new THREE.Group();
+  const postGeo = new THREE.BoxGeometry(0.7, 9, 0.7);
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: 0.6, metalness: 0.4 });
+  const pl = new THREE.Mesh(postGeo, postMat), pr = new THREE.Mesh(postGeo, postMat);
+  pl.position.set(-ROAD_W/2 - 2.2, 4.5, 0);
+  pr.position.set(ROAD_W/2 + 2.2, 4.5, 0);
+  pl.castShadow = pr.castShadow = true;
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 5.6, 1.5, 0.8), new THREE.MeshStandardMaterial({ color: 0x15181e, roughness: 0.7 }));
+  beam.position.set(0, 9.3, 0);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 4, 0.4, 0.3), new THREE.MeshBasicMaterial({ color: 0x5cffe0 }));
+  lamp.position.set(0, 8.4, 0.5);
+  gantry.add(pl, pr, beam, lamp);
+  gantry.position.copy(p0);
+  gantry.rotation.y = Math.atan2(tan0.x, tan0.z);
+  trackGroup.add(gantry);
+
+  const trunkGeo = new THREE.CylinderGeometry(0.45, 0.62, 6, 7);
+  const leafGeo = new THREE.ConeGeometry(3.4, 10, 8);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2c1e, roughness: 1 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f4a22, roughness: 0.95 });
+  for (let i = 0; i < 260; i++){
+    const t = rng();
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t);
+    const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+    const off = (ROAD_W/2 + 8 + rng() * 92) * (rng() < 0.5 ? -1 : 1);
+    const tr = new THREE.Mesh(trunkGeo, trunkMat);
+    const lf = new THREE.Mesh(leafGeo, leafMat);
+    const x = p.x + side.x*off, z = p.z + side.z*off;
+    const sc = 0.75 + rng()*0.85;
+    const gy = terrainSurfaceY(t, off);
+    tr.position.set(x, gy + 3*sc, z); lf.position.set(x, gy + 9.2*sc, z);
+    tr.scale.setScalar(sc); lf.scale.setScalar(sc);
+    tr.castShadow = lf.castShadow = true;
+    trackGroup.add(tr, lf);
+  }
+
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.85 });
+  for (let i = 0; i < 5; i++){
+    const t = (i + 0.35) / 5;
+    const p = curve.getPointAt(t % 1);
+    const tan = curve.getTangentAt(t % 1);
+    const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+    const off = (ROAD_W/2 + 20) * (i % 2 ? -1 : 1);
+    const st = new THREE.Mesh(new THREE.BoxGeometry(30, 7, 12), standMat);
+    st.position.set(p.x + side.x*off, terrainSurfaceY(t % 1, off) + 3.5, p.z + side.z*off);
+    st.rotation.y = Math.atan2(tan.x, tan.z) + Math.PI/2;
+    st.castShadow = st.receiveShadow = true;
+    trackGroup.add(st);
+  }
+
+  car.t = 0; car.speed = 0;
+  state.lap = 1;
+  state.lapStart = performance.now();
+  state.best = 0;
+  clearSkids();
+  buildLamps();
+}
+
+
+
+function lineFor(i, lap){
+  const ph = (trackSeed % 997) * 0.011 + lap * 2.399963;
+  const a = i / LINE_N * Math.PI * 2;
+  const wob = Math.sin(a * 2 + ph) * 0.62 + Math.sin(a * 3 - ph * 1.7) * 0.34;
+  const maxLat = ROAD_W/2 - 1.7;
+  return Math.max(-maxLat, Math.min(maxLat, lineArr[i] + wob));
+}
+
+/* ================= car ================= */
+const carGroup = new THREE.Group();
+scene.add(carGroup);
+const carBody = new THREE.Group();
+carGroup.add(carBody);
+/* body-only group: takes the dynamic lean/pitch so the tyres stay planted */
+const carLean = new THREE.Group();
+carBody.add(carLean);
+
+const paint = new THREE.MeshStandardMaterial({ color: 0xd8384a, roughness: 0.32, metalness: 0.55 });
+const glass = new THREE.MeshStandardMaterial({ color: 0x121820, roughness: 0.12, metalness: 0.7 });
+const trim = new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.55, metalness: 0.3 });
+const rubber = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.95 });
+const chrome = new THREE.MeshStandardMaterial({ color: 0xc8ccd4, roughness: 0.18, metalness: 0.95 });
+
+const procParts = [];
+function mesh(geo, mat, x, y, z){
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  carLean.add(m);
+  procParts.push(m);
+  return m;
+}
+mesh(new THREE.BoxGeometry(2.0, 0.62, 4.4), paint, 0, 0.72, 0);
+mesh(new THREE.BoxGeometry(1.72, 0.56, 2.0), glass, 0, 1.28, -0.18);
+mesh(new THREE.BoxGeometry(1.9, 0.22, 1.0), paint, 0, 1.06, 1.5);
+mesh(new THREE.BoxGeometry(2.06, 0.2, 4.3), trim, 0, 0.42, 0);
+mesh(new THREE.BoxGeometry(2.18, 0.16, 0.34), trim, 0, 0.5, -2.24);
+mesh(new THREE.BoxGeometry(2.18, 0.16, 0.34), trim, 0, 0.5, 2.24);
+mesh(new THREE.BoxGeometry(1.0, 0.16, 0.7), trim, 0, 1.56, 1.05);
+mesh(new THREE.BoxGeometry(0.5, 0.1, 0.6), chrome, 0, 1.72, -1.35);
+
+const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2030 });
+mesh(new THREE.BoxGeometry(0.5, 0.14, 0.08), tailMat, -0.66, 0.86, -2.22);
+mesh(new THREE.BoxGeometry(0.5, 0.14, 0.08), tailMat, 0.66, 0.86, -2.22);
+
+const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.38, 16);
+wheelGeo.rotateZ(Math.PI / 2);
+const wheels = [];
+const spots = [[-0.98, 1.45], [0.98, 1.45], [-0.98, -1.45], [0.98, -1.45]];
+for (let i = 0; i < 4; i++){
+  const w = new THREE.Mesh(wheelGeo, rubber);
+  w.position.set(spots[i][0], 0.46, spots[i][1]);
+  w.castShadow = true;
+  carBody.add(w);
+  procParts.push(w);
+  wheels.push(w);
+}
+
+
+
+/* ================= car models: Kenney Car Kit (CC0) =================
+   Every car faces +Z with its own wheel nodes, so a swap is just dispose +
+   reload at a per-model scale that normalises width to 2.0 m. The procedural
+   car shows until the first GLB arrives and returns if one fails, so the
+   drive never breaks. Keyboard [ and ] also cycle. */
+const CARS = [
+  { id: 'race', file: 'assets/race.glb', s: 1.5385 },
+  { id: 'race-future', file: 'assets/race-future.glb', s: 1.6667 },
+  { id: 'sedan-sports', file: 'assets/sedan-sports.glb', s: 1.5385 },
+  { id: 'hatchback-sports', file: 'assets/hatchback-sports.glb', s: 1.5385 },
+  { id: 'sedan', file: 'assets/sedan.glb', s: 1.3333 },
+  { id: 'suv', file: 'assets/suv.glb', s: 1.3333 },
+  { id: 'suv-luxury', file: 'assets/suv-luxury.glb', s: 1.3333 },
+  { id: 'taxi', file: 'assets/taxi.glb', s: 1.3333 },
+  { id: 'police', file: 'assets/police.glb', s: 1.3333 },
+  { id: 'ambulance', file: 'assets/ambulance.glb', s: 1.3333 },
+  { id: 'van', file: 'assets/van.glb', s: 1.3333 },
+  { id: 'truck', file: 'assets/truck.glb', s: 1.3333 },
+  { id: 'truck-flat', file: 'assets/truck-flat.glb', s: 1.3333 },
+  { id: 'delivery', file: 'assets/delivery.glb', s: 1.3333 },
+  { id: 'delivery-flat', file: 'assets/delivery-flat.glb', s: 1.3333 },
+  { id: 'firetruck', file: 'assets/firetruck.glb', s: 1.3333 },
+  { id: 'garbage-truck', file: 'assets/garbage-truck.glb', s: 1.25 },
+  { id: 'kart-oobi', file: 'assets/kart-oobi.glb', s: 2.0528 },
+  { id: 'kart-oodi', file: 'assets/kart-oodi.glb', s: 2.0528 },
+  { id: 'kart-ooli', file: 'assets/kart-ooli.glb', s: 2.0528 },
+  { id: 'kart-oopi', file: 'assets/kart-oopi.glb', s: 2.0528 },
+  { id: 'kart-oozi', file: 'assets/kart-oozi.glb', s: 2.0528 },
+  { id: 'tractor', file: 'assets/tractor.glb', s: 1.4902 },
+  { id: 'tractor-police', file: 'assets/tractor-police.glb', s: 1.4902 },
+  { id: 'tractor-shovel', file: 'assets/tractor-shovel.glb', s: 1.2044 },
+];
+
+let carModel = null;
+/* Distance from the loaded model's origin down to its tyre contact patch, in
+   car-body space. Kenney models differ here, so without this the car sinks or
+   hovers depending on which model is loaded. */
+let carContactOffset = 0;
+/* pivot for the loaded model's BODY, so it can lean without tilting the
+   model's wheel nodes (they stay flat on the road) */
+let carBodyPivot = null;
+let glbWheels = [];
+let carIdx = 0;
+
+function disposeCar(){
+  if (!carModel) return;
+  carBody.remove(carModel);
+  carModel.traverse(function(o){
+    if (o.geometry) o.geometry.dispose();
+    if (o.material && o.material.dispose) o.material.dispose();
+  });
+  carModel = null;
+  glbWheels = [];
+}
+
+function setCarVisible(v){
+  for (let i = 0; i < procParts.length; i++) procParts[i].visible = v;
+}
+
+/* How far the model's lowest point (the tyre contact patch) sits below the model
+   origin, measured from the loaded geometry rather than guessed. The model is
+   detached here, so its world box is already in car-body space (the root scale
+   is included). */
+/* Y offset for the loaded model so its TYRE contact patch sits exactly on the
+   road. Measured from the wheel nodes themselves: the lowest point of the
+   whole model can be a spoiler or a skid plate well below the tyres. The model
+   is detached here, so the box is already in car-body space (the root scale
+   is included). */
+function measureContactOffset(root, wheelNodes){
+  if (!wheelNodes || !wheelNodes.length) return 0;
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  let minY = Infinity;
+  for (let i = 0; i < wheelNodes.length; i++){
+    box.setFromObject(wheelNodes[i]);
+    if (box.min.y < minY) minY = box.min.y;
+  }
+  return isFinite(minY) ? -minY : 0;
+}
+
+function loadCar(idx){
+  const n = CARS.length;
+  carIdx = ((idx % n) + n) % n;
+  const c = CARS[carIdx];
+  carContactOffset = 0;
+  const want = carIdx;
+  const label = document.getElementById('carName');
+  if (label) label.textContent = c.id;
+  disposeCar();
+  setCarVisible(true);
+  new GLTFLoader().load(c.file, function(gltf){
+    if (carIdx !== want) return;
+    const root = gltf.scene;
+    root.scale.setScalar(c.s);
+    root.traverse(function(o){ if (o.isMesh){ o.castShadow = true; } });
+    glbWheels = [];
+    root.traverse(function(o){
+      const nm = (o.name || '').toLowerCase();
+      if (nm.indexOf('wheel') === 0) glbWheels.push(o);
+    });
+    carContactOffset = measureContactOffset(root, glbWheels);
+    carBody.add(root);
+    root.position.y = carContactOffset;
+    /* wrap the model's body (everything that is not a wheel) in a pivot so the
+       body can lean while the wheel nodes stay flat on the road */
+    const pivot = new THREE.Group();
+    root.add(pivot);
+    for (const child of root.children.slice()){
+      if (child === pivot) continue;
+      if ((child.name || '').toLowerCase().indexOf('wheel') === 0) continue;
+      pivot.add(child);
+    }
+    carBodyPivot = pivot;
+    carModel = root;
+    setCarVisible(false);
+    console.log('[cundi] car loaded: ' + c.id + ' wheels=' + glbWheels.length);
+  }, undefined, function(err){
+    if (carIdx !== want) return;
+    console.warn('[cundi] car failed, procedural fallback:', c.id, err && err.message);
+  });
+}
+
+const carPrevBtn = document.getElementById('carPrev');
+const carNextBtn = document.getElementById('carNext');
+if (carPrevBtn) carPrevBtn.addEventListener('click', function(){ loadCar(carIdx - 1); });
+if (carNextBtn) carNextBtn.addEventListener('click', function(){ loadCar(carIdx + 1); });
+
+loadCar(0);
+
+/* ================= street lighting ================= */
+const lampGroup = new THREE.Group();
+scene.add(lampGroup);
+const lampPositions = [];
+const POOL_N = 4;
+const lampLights = [];
+for (let i = 0; i < POOL_N; i++){
+  const L = new THREE.PointLight(0xfff0c8, 0, 54, 1.6);
+  L.castShadow = false;
+  L.visible = false;
+  scene.add(L);
+  lampLights.push(L);
+}
+
+function buildLamps(){
+  while (lampGroup.children.length){
+    const c = lampGroup.children.pop();
+    if (c.geometry) c.geometry.dispose();
+  }
+  lampPositions.length = 0;
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: 0.6, metalness: 0.45 });
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
+  const postGeo = new THREE.CylinderGeometry(0.14, 0.2, 7.4, 6);
+  const armGeo = new THREE.BoxGeometry(2.0, 0.13, 0.13);
+  const bulbGeo = new THREE.SphereGeometry(0.36, 10, 8);
+  const step = 0.026;
+  for (let f = 0; f < 1; f += step){
+    const p = curve.getPointAt(f);
+    const tan = curve.getTangentAt(f);
+    const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+    const off = ROAD_W/2 + 3.6;
+    const x = p.x + side.x*off, z = p.z + side.z*off;
+    const dx = p.x - x, dz = p.z - z;
+    const dl = Math.hypot(dx, dz) || 1;
+    const ux = dx/dl, uz = dz/dl;
+    const g = new THREE.Group();
+    const post = new THREE.Mesh(postGeo, postMat);
+    post.position.y = 3.7;
+    post.castShadow = true;
+    const arm = new THREE.Mesh(armGeo, postMat);
+    arm.position.set(-1.0, 7.35, 0);
+    const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+    bulb.position.set(-2.0, 7.2, 0);
+    g.add(post, arm, bulb);
+    g.position.set(x, terrainSurfaceY(f, off), z);
+    g.rotation.y = Math.atan2(uz, -ux);
+    lampGroup.add(g);
+    lampPositions.push(new THREE.Vector3(x + ux*2.0, terrainSurfaceY(f, off) + 7.1, z + uz*2.0));
+  }
+}
+
+const _lampSort = [];
+let lampTick = 0;
+function updateLamps(lampFactor){
+  if (!lampPositions.length) return;
+  lampTick++;
+  if (lampTick % 8 === 0){
+    _lampSort.length = 0;
+    for (let i = 0; i < lampPositions.length; i++){
+      _lampSort.push([lampPositions[i].distanceToSquared(carGroup.position), i]);
+    }
+    _lampSort.sort(function(a,b){ return a[0] - b[0]; });
+  }
+  for (let k = 0; k < POOL_N; k++){
+    const L = lampLights[k];
+    const slot = _lampSort[k];
+    if (slot && lampFactor > 0.02){
+      L.position.copy(lampPositions[slot[1]]);
+      L.intensity = lampFactor * 140;
+      L.visible = true;
+    } else {
+      L.intensity = 0;
+      L.visible = false;
+    }
+  }
+}
+
+/* ================= skid marks ================= */
+const SKID_MAX = 420;
+function skidTexture(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32,32,2,32,32,31);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0,0,64,64);
+  const t = new THREE.CanvasTexture(c);
+  t.needsUpdate = true;
+  return t;
+}
+const skidMat = new THREE.MeshBasicMaterial({ map: skidTexture(), transparent: true, depthWrite: false, opacity: 0.9 });
+const skidGeo = new THREE.PlaneGeometry(1, 1);
+skidGeo.rotateX(-Math.PI / 2);
+const skids = new THREE.InstancedMesh(skidGeo, skidMat, SKID_MAX);
+skids.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+skids.frustumCulled = false;
+scene.add(skids);
+const skidAge = new Float32Array(SKID_MAX);
+const skidRoad = new Float32Array(SKID_MAX * 3);
+let skidHead = 0;
+const _m4 = new THREE.Matrix4();
+const _q = new THREE.Quaternion();
+const _v3 = new THREE.Vector3();
+const _s3 = new THREE.Vector3();
+const _up = new THREE.Vector3(0,1,0);
+const _col = new THREE.Color();
+for (let i = 0; i < SKID_MAX; i++){
+  skidAge[i] = 1e9;
+  _m4.makeTranslation(0, -500, 0);
+  skids.setMatrixAt(i, _m4);
+  skids.setColorAt(i, _col.setRGB(0,0,0));
+}
+skids.instanceMatrix.needsUpdate = true;
+if (skids.instanceColor) skids.instanceColor.needsUpdate = true;
+
+function clearSkids(){
+  for (let i = 0; i < SKID_MAX; i++){
+    skidAge[i] = 1e9;
+    _m4.makeTranslation(0, -500, 0);
+    skids.setMatrixAt(i, _m4);
+  }
+  skids.instanceMatrix.needsUpdate = true;
+}
+
+function spawnSkid(x, y, z, ang){
+  const i = skidHead;
+  skidHead = (skidHead + 1) % SKID_MAX;
+  skidAge[i] = 0;
+  const rc = roadMat.color;
+  skidRoad[i*3] = rc.r; skidRoad[i*3+1] = rc.g; skidRoad[i*3+2] = rc.b;
+  _q.setFromAxisAngle(_up, ang);
+  _v3.set(x, y, z);
+  _s3.set(0.5, 1, 1.7);
+  _m4.compose(_v3, _q, _s3);
+  skids.setMatrixAt(i, _m4);
+  skids.setColorAt(i, _col.setRGB(0.04, 0.04, 0.045));
+  skids.instanceMatrix.needsUpdate = true;
+  if (skids.instanceColor) skids.instanceColor.needsUpdate = true;
+}
+
+function ageSkids(dt){
+  const LIFE = 14;
+  let dirty = false;
+  for (let i = 0; i < SKID_MAX; i++){
+    if (skidAge[i] > LIFE) continue;
+    skidAge[i] += dt;
+    const k = Math.min(1, skidAge[i] / LIFE);
+    const r = skidRoad[i*3], g2 = skidRoad[i*3+1], b = skidRoad[i*3+2];
+    skids.setColorAt(i, _col.setRGB(0.04*(1-k)+r*k, 0.04*(1-k)+g2*k, 0.045*(1-k)+b*k));
+    dirty = true;
+  }
+  if (dirty && skids.instanceColor) skids.instanceColor.needsUpdate = true;
+}
+
+/* ================= trail ================= */
+const TRAIL_N = 70;
+const trailPos = new Float32Array(TRAIL_N * 3);
+const trailDraw = new Float32Array(TRAIL_N * 3);
+const trailGeo = new THREE.BufferGeometry();
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailDraw, 3));
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x5cffe0, transparent: true, opacity: 0.5 }));
+trail.frustumCulled = false;
+trail.visible = false;
+scene.add(trail);
+let trailHead = 0;
+for (let i = 0; i < TRAIL_N; i++){ trailPos[i*3+1] = -50; trailDraw[i*3+1] = -50; }
+
+/* ================= weather ================= */
+const RAIN_N = 2400;
+const rainPos = new Float32Array(RAIN_N * 6);
+const rainSpeed = new Float32Array(RAIN_N);
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xbcd2e8, transparent: true, opacity: 0.42 }));
+rain.frustumCulled = false;
+rain.visible = false;
+scene.add(rain);
+
+const SNOW_N = 2000;
+const snowPos = new Float32Array(SNOW_N * 3);
+const snowSpeed = new Float32Array(SNOW_N);
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, transparent: true, opacity: 0.85, sizeAttenuation: true }));
+snow.frustumCulled = false;
+snow.visible = false;
+scene.add(snow);
+
+function seedRain(){
+  for (let i = 0; i < RAIN_N; i++){
+    const x = (Math.random()-0.5)*150, y = Math.random()*90, z = (Math.random()-0.5)*150;
+    rainPos[i*6] = x; rainPos[i*6+1] = y; rainPos[i*6+2] = z;
+    rainPos[i*6+3] = x-0.5; rainPos[i*6+4] = y-2.6; rainPos[i*6+5] = z;
+    rainSpeed[i] = 46 + Math.random()*34;
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+}
+function seedSnow(){
+  for (let i = 0; i < SNOW_N; i++){
+    snowPos[i*3] = (Math.random()-0.5)*150;
+    snowPos[i*3+1] = Math.random()*90;
+    snowPos[i*3+2] = (Math.random()-0.5)*150;
+    snowSpeed[i] = 3 + Math.random()*5;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+}
+seedRain(); seedSnow();
+
+const TOD = [
+  { sky:0x8fb6d8, fog:0x9dc0dd, fogD:0.0034, sun:0xfff2dc, sunI:3.0,  hemiS:0xbcd8f0, hemiG:0x2a2c30, hemiI:0.9,  fill:0x8fb0e0, fillI:0.6,  rim:0xbcd8f0, rimI:0.5,  lamp:0,    exp:1.02, ground:0x2c3320, road:0x2a2a2e },
+  { sky:0xe0763c, fog:0xd9703a, fogD:0.0062, sun:0xff9a4a, sunI:2.1,  hemiS:0xffb070, hemiG:0x3a2018, hemiI:0.66, fill:0xff7a4a, fillI:0.62, rim:0xff9a5a, rimI:0.7,  lamp:0.45, exp:1.06, ground:0x3a2a1c, road:0x2e2624 },
+  { sky:0x0a1020, fog:0x0c1220, fogD:0.0074, sun:0xa8c0ff, sunI:1.0,  hemiS:0x3d5480, hemiG:0x10141c, hemiI:0.7,  fill:0x4a6699, fillI:0.5,  rim:0x7f9fff, rimI:0.55, lamp:1,    exp:1.32, ground:0x1c222b, road:0x25282e }
+];
+function applyTOD(i){
+  const t = TOD[i];
+  scene.background.setHex(t.sky);
+  scene.fog.color.setHex(t.fog);
+  scene.fog.density = t.fogD;
+  skyMat.color.setHex(t.sky);
+  sun.color.setHex(t.sun);
+  sun.intensity = t.sunI;
+  hemi.color.setHex(t.hemiS);
+  hemi.groundColor.setHex(t.hemiG);
+  hemi.intensity = t.hemiI;
+  fill.color.setHex(t.fill);
+  fill.intensity = t.fillI;
+  rim.color.setHex(t.rim);
+  rim.intensity = t.rimI;
+  state.lampF = t.lamp;
+  renderer.toneMappingExposure = t.exp;
+  groundMat.color.setHex(t.ground);
+  roadMat.color.setHex(t.road);
+  document.getElementById('tName').textContent = TOD_NAME[i];
+}
+
+/* ================= music: instrumental, CC BY 4.0 ================= */
+const TRACKS = [
+  { t: 'Oceans Apart', a: 'Nihilore', u: 'https://archive.org/download/nihilore-fragile/Nihilore%20-%20Fragile%20-%2001%20Oceans%20Apart.mp3' },
+  { t: '1984', a: 'LFZ', u: 'https://archive.org/download/lfz-1984/LFZ%20-%201984.mp3' },
+  { t: '5am', a: 'M0ky', u: 'https://archive.org/download/5am_20240402/5am.mp3' }
+];
+const au = document.getElementById('au');
+const PLAY_SVG = '<svg viewBox="0 0 16 16"><path d="M4 2.4v11.2L13.4 8z"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 16 16"><path d="M4 2.5h3.1v11H4zM8.9 2.5H12v11H8.9z"/></svg>';
+let trkIdx = 0;
+const trkName = document.getElementById('trkName');
+const mBar = document.getElementById('mBar');
+const mProg = document.getElementById('mProg');
+const mVol = document.getElementById('mVol');
+const mPlay = document.getElementById('mPlay');
+au.volume = mVol.value / 100;
+
+function loadTrack(i){
+  trkIdx = (i + TRACKS.length) % TRACKS.length;
+  const k = TRACKS[trkIdx];
+  au.src = k.u;
+  trkName.innerHTML = '<b>' + k.t + '</b> · ' + k.a;
+  mBar.style.width = '0%';
+}
+loadTrack(0);
+mPlay.addEventListener('click', function(){
+  if (au.paused){ au.play().catch(function(){}); mPlay.innerHTML = PAUSE_SVG; }
+  else { au.pause(); mPlay.innerHTML = PLAY_SVG; }
+});
+document.getElementById('mNext').addEventListener('click', function(){ loadTrack(trkIdx+1); if (state.sound) au.play().catch(function(){}); mPlay.innerHTML = PAUSE_SVG; });
+document.getElementById('mPrev').addEventListener('click', function(){ loadTrack(trkIdx-1); if (state.sound) au.play().catch(function(){}); mPlay.innerHTML = PAUSE_SVG; });
+mVol.addEventListener('input', function(){ au.volume = mVol.value / 100; });
+mProg.addEventListener('click', function(e){
+  if (!au.duration) return;
+  const r = mProg.getBoundingClientRect();
+  au.currentTime = ((e.clientX - r.left) / r.width) * au.duration;
+});
+au.addEventListener('timeupdate', function(){
+  if (au.duration) mBar.style.width = (au.currentTime / au.duration * 100) + '%';
+});
+au.addEventListener('ended', function(){ loadTrack(trkIdx+1); au.play().catch(function(){}); mPlay.innerHTML = PAUSE_SVG; });
+
+/* ================= engine synth ================= */
+let actx = null, master = null, engGain = null, engOsc = null, engSub = null, engFilter = null, windGain = null;
+let started = false;
+function startAudio(){
+  if (started) return;
+  started = true;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain();
+    master.gain.value = 0;
+    master.connect(actx.destination);
+    engFilter = actx.createBiquadFilter();
+    engFilter.type = 'lowpass'; engFilter.frequency.value = 900; engFilter.Q.value = 3.2;
+    engGain = actx.createGain(); engGain.gain.value = 0;
+    engOsc = actx.createOscillator(); engOsc.type = 'sawtooth'; engOsc.frequency.value = 60;
+    engSub = actx.createOscillator(); engSub.type = 'square'; engSub.frequency.value = 30;
+    engOsc.connect(engFilter); engSub.connect(engFilter);
+    engFilter.connect(engGain); engGain.connect(master);
+    engOsc.start(); engSub.start();
+    const wb = actx.createBuffer(1, actx.sampleRate*3, actx.sampleRate);
+    const wd = wb.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < wd.length; i++){ last = last*0.94 + (Math.random()*2-1)*0.06; wd[i] = last*3.2; }
+    const ws = actx.createBufferSource();
+    ws.buffer = wb; ws.loop = true;
+    windGain = actx.createGain(); windGain.gain.value = 0;
+    const wf = actx.createBiquadFilter();
+    wf.type = 'bandpass'; wf.frequency.value = 620; wf.Q.value = 0.7;
+    ws.connect(wf); wf.connect(windGain); windGain.connect(master);
+    ws.start();
+  } catch (e){ showErr('audio init failed - ' + e.message); }
+}
+function updateAudio(){
+  if (!actx) return;
+  if (actx.state === 'suspended') actx.resume().catch(function(){});
+  const t = actx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(state.sound ? 0.24 : 0, t + 0.25);
+  au.muted = !state.sound;
+  document.getElementById('audioState').textContent = state.sound ? 'audio on · M to mute' : 'audio muted';
+}
+function engineSound(){
+  if (!actx || !engOsc) return;
+  const t = actx.currentTime;
+  const v = car.speed / 62;
+  engOsc.frequency.setTargetAtTime(58 + v*230, t, 0.06);
+  engSub.frequency.setTargetAtTime((58 + v*230) * 0.5, t, 0.06);
+  engFilter.frequency.setTargetAtTime(500 + v*2600, t, 0.08);
+  engGain.gain.setTargetAtTime(state.sound ? 0.10 + v*0.20 : 0, t, 0.1);
+  windGain.gain.setTargetAtTime(state.sound ? v*v*0.13 : 0, t, 0.12);
+}
+function toggleSound(){
+  state.sound = !state.sound;
+  document.getElementById('btnSound').classList.toggle('on', state.sound);
+  if (!actx && state.sound) startAudio();
+  if (state.sound && au.paused) au.play().catch(function(){});
+  else if (!state.sound) au.pause();
+  updateAudio();
+}
+
+sizeRenderer();
+buildTrack(trackSeed);
+
+/* ================= input ================= */
+addEventListener('keydown', function(e){
+  if (e.code === 'KeyM') toggleSound();
+  if (e.code === 'KeyC') setCam((state.cam + 1) % 3);
+  if (e.code === 'KeyR') regen();
+  if (e.code === 'BracketLeft') loadCar(carIdx - 1);
+  if (e.code === 'BracketRight') loadCar(carIdx + 1);
+});
+
+const intro = document.getElementById('intro');
+function begin(){
+  startAudio();
+  updateAudio();
+  if (state.sound) au.play().catch(function(){});
+  mPlay.innerHTML = PAUSE_SVG;
+  intro.classList.add('hide');
+}
+addEventListener('pointerdown', begin, { once: true });
+addEventListener('keydown', begin, { once: true });
+
+/* ================= panels ================= */
+const panels = document.getElementById('panels');
+document.getElementById('btnMenu').addEventListener('click', function(){
+  const hid = panels.classList.toggle('hidden');
+  this.classList.toggle('on', !hid);
+});
+
+function setActive(sel, idx){
+  const btns = document.querySelectorAll(sel);
+  Array.prototype.forEach.call(btns, function(x){ x.classList.remove('on'); });
+  if (btns[idx]) btns[idx].classList.add('on');
+}
+function setCam(i){
+  state.cam = i;
+  setActive('[data-cam]', i);
+  document.getElementById('camName').textContent = MODE_NAME[i];
+}
+function setWeather(i){
+  state.weather = i;
+  setActive('[data-w]', i);
+  document.getElementById('wxName').textContent = WX_NAME[i];
+  rain.visible = (i === 1);
+  snow.visible = (i === 2);
+  roadMat.roughness = (i === 1) ? 0.22 : (i === 2) ? 0.86 : 0.92;
+  roadMat.metalness = (i === 1) ? 0.42 : 0;
+  roadMat.color.setHex(TOD[state.tod].road);
+  if (i === 1) roadMat.color.multiplyScalar(0.55);
+  groundMat.color.setHex(TOD[state.tod].ground);
+  if (i === 2) groundMat.color.lerp(new THREE.Color(0xe8eef5), 0.82);
+  scene.fog.density = TOD[state.tod].fogD * ((i === 0) ? 1 : (i === 1) ? 1.9 : 1.6);
+  clearSkids();
+}
+function setTod(i){
+  state.tod = i;
+  setActive('[data-t]', i);
+  applyTOD(i);
+  setWeather(state.weather);
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-cam]'), function(b){
+  b.addEventListener('click', function(){ setCam(parseInt(b.getAttribute('data-cam'), 10)); });
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-w]'), function(b){
+  b.addEventListener('click', function(){ setWeather(parseInt(b.getAttribute('data-w'), 10)); });
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function(b){
+  b.addEventListener('click', function(){ setTod(parseInt(b.getAttribute('data-t'), 10)); });
+});
+
+function regen(){
+  trackSeed = (trackSeed * 1103515245 + 12345) & 0x7fffffff;
+  buildTrack(trackSeed);
+  computeBounds();
+}
+document.getElementById('regen').addEventListener('click', regen);
+
+const extras = document.getElementById('extras');
+document.getElementById('extrasBtn').addEventListener('click', function(){
+  const hid = extras.classList.toggle('hidden');
+  this.classList.toggle('accent', hid);
+});
+
+document.getElementById('xTrail').addEventListener('click', function(){
+  state.trail = !state.trail;
+  this.classList.toggle('on', state.trail);
+  trail.visible = state.trail;
+});
+document.getElementById('xReset').addEventListener('click', function(){
+  state.lap = 1; state.best = 0;
+  state.lapStart = performance.now();
+  document.getElementById('lap').textContent = '1';
+  document.getElementById('bestTime').textContent = '—';
+  clearSkids();
+});
+
+/* ================= minimap ================= */
+const mini = document.getElementById('mini');
+const mctx = mini.getContext('2d');
+const mapBounds = { minX:0, maxX:0, minZ:0, maxZ:0 };
+function computeBounds(){
+  let mnX=1e9, mxX=-1e9, mnZ=1e9, mxZ=-1e9;
+  for (let i = 0; i <= 200; i++){
+    const p = curve.getPointAt(i/200);
+    if (p.x<mnX) mnX=p.x; if (p.x>mxX) mxX=p.x;
+    if (p.z<mnZ) mnZ=p.z; if (p.z>mxZ) mxZ=p.z;
+  }
+  mapBounds.minX=mnX; mapBounds.maxX=mxX; mapBounds.minZ=mnZ; mapBounds.maxZ=mxZ;
+}
+function drawMinimap(){
+  const S = mini.width, pad = 16;
+  const spanX = Math.max(mapBounds.maxX-mapBounds.minX, 1);
+  const spanZ = Math.max(mapBounds.maxZ-mapBounds.minZ, 1);
+  const sc = (S-pad*2) / Math.max(spanX, spanZ);
+  const cx = (mapBounds.minX+mapBounds.maxX)/2;
+  const cz = (mapBounds.minZ+mapBounds.maxZ)/2;
+  const mx = function(x){ return S/2 + (x-cx)*sc; };
+  const mz = function(z){ return S/2 + (z-cz)*sc; };
+  mctx.clearRect(0,0,S,S);
+  mctx.fillStyle = 'rgba(8,11,18,.55)';
+  mctx.beginPath(); mctx.arc(S/2,S/2,S/2-2,0,Math.PI*2); mctx.fill();
+  mctx.strokeStyle = 'rgba(255,255,255,.15)';
+  mctx.lineWidth = 3;
+  mctx.beginPath(); mctx.arc(S/2,S/2,S/2-2,0,Math.PI*2); mctx.stroke();
+  mctx.strokeStyle = 'rgba(200,220,255,.45)';
+  mctx.lineWidth = 5; mctx.lineJoin = 'round';
+  mctx.beginPath();
+  for (let i = 0; i <= 220; i++){
+    const p = curve.getPointAt(i/220);
+    if (i===0) mctx.moveTo(mx(p.x), mz(p.z)); else mctx.lineTo(mx(p.x), mz(p.z));
+  }
+  mctx.closePath(); mctx.stroke();
+  mctx.strokeStyle = 'rgba(92,255,224,.7)';
+  mctx.lineWidth = 2;
+  mctx.beginPath();
+  for (let i = 0; i < LINE_N; i++){
+    const t = i/LINE_N;
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t);
+    const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+    const lat = lineFor(i, state.lap);
+    const x = p.x + side.x*lat, z = p.z + side.z*lat;
+    if (i===0) mctx.moveTo(mx(x), mz(z)); else mctx.lineTo(mx(x), mz(z));
+  }
+  mctx.closePath(); mctx.stroke();
+  const p0 = curve.getPointAt(0);
+  mctx.fillStyle = '#5cffe0';
+  mctx.beginPath(); mctx.arc(mx(p0.x), mz(p0.z), 5.5, 0, Math.PI*2); mctx.fill();
+  mctx.fillStyle = '#ff5070';
+  mctx.beginPath(); mctx.arc(mx(carGroup.position.x), mz(carGroup.position.z), 7, 0, Math.PI*2); mctx.fill();
+  mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.stroke();
+}
+computeBounds();
+
+/* ================= sampling ================= */
+function sampleTrack(t){
+  if (!isFinite(t)) t = 0;
+  t = t - Math.floor(t);
+  const p = curve.getPointAt(t);
+  const tan = curve.getTangentAt(t);
+  const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+  return { p: p, tan: tan, side: side };
+}
+function lineIdxAt(t){
+  let k = Math.floor(t * LINE_N) % LINE_N;
+  if (k < 0) k += LINE_N;
+  return k;
+}
+
+/* ============================================================
+   AUTONOMOUS DRIVER — optimal line + live weather
+   ============================================================ */
+const MAXV = 62;
+const LANE_W = 2.6;
+
+function updateCar(dt){
+  if (!isFinite(car.speed)) car.speed = 0;
+  if (!isFinite(car.t)) car.t = 0;
+  if (!isFinite(trackLength) || trackLength <= 0) trackLength = 1;
+
+  const idx = lineIdxAt(car.t);
+  const base = lineFor(idx, state.lap);
+  car.latTarget = base;
+
+  /* --- speed target from curvature --- */
+  const look = 6;
+  let curvAhead = 0;
+  for (let k = 0; k <= look; k++) curvAhead += curvArr[(idx + k*2) % LINE_N];
+  curvAhead /= (look + 1);
+  const mag = Math.abs(curvAhead);
+  let targetV = MAXV;
+  if (mag > 0.0006) targetV = Math.min(MAXV, Math.sqrt(2.5 / mag));
+  targetV = Math.max(16, targetV);
+
+  const prevSpeed = car.speed;
+  if (car.speed < targetV) car.speed += 17 * dt;
+  else car.speed -= 20 * dt;
+  car.speed -= 0.0042 * car.speed * car.speed * dt;
+  car.speed = Math.max(0, Math.min(MAXV, car.speed));
+  /* FIX: raw per-frame derivatives were noisy and fed straight into camera roll
+     and pitch, which is what read as constant camera shake. Smooth them. */
+  car.longAcc = car.longAcc * 0.85 + ((car.speed - prevSpeed) / Math.max(dt, 0.0001)) * 0.15;
+
+  /* --- smooth lane change toward target --- */
+  const toTarget = car.latTarget - car.lat;
+  const maxRate = 5.2;
+  const desiredV = THREE.MathUtils.clamp(toTarget * 1.9, -maxRate, maxRate);
+  const prevLatV = car.latV;
+  car.latV += (desiredV - car.latV) * Math.min(1, dt * 4.2);
+  car.lat += car.latV * dt;
+  const lim = ROAD_W/2 - 1.45;
+  if (car.lat > lim){ car.lat = lim; car.latV = Math.min(0, car.latV); }
+  if (car.lat < -lim){ car.lat = -lim; car.latV = Math.max(0, car.latV); }
+  car.latAccPrev = prevLatV;
+  car.latAcc = car.latAcc * 0.86 + ((car.latV - car.latAccPrev) / Math.max(dt, 0.0001)) * 0.14;
+  car.jerk *= (1 - Math.min(0.9, dt * 3.4));
+
+  /* --- skid marks on hard lateral movement --- */
+  const latSpeed = Math.abs(car.latV);
+  const speedFactor = Math.min(1, car.speed / 26);
+  const slipNow = Math.min(1, latSpeed * 0.085 + Math.abs(car.latAcc) * 0.006);
+  car.slip = car.slip * 0.88 + slipNow * 0.12;
+  if (slipNow * speedFactor > 0.17 && car.speed > 11){
+    const s = sampleTrack(car.t);
+    const ang = Math.atan2(s.tan.x, s.tan.z);
+    const cx = Math.cos(ang), cz = -Math.sin(ang);
+    const sy = carGroup.position.y + 0.045;
+    spawnSkid(carGroup.position.x + cx*0.86, sy, carGroup.position.z + cz*0.86, ang);
+    spawnSkid(carGroup.position.x - cx*0.86, sy, carGroup.position.z - cz*0.86, ang);
+  }
+
+  /* --- advance --- */
+  const prev = car.t;
+  car.t = (car.t + (car.speed * dt) / trackLength) % 1;
+  if (car.t < prev){
+    const el = performance.now() - state.lapStart;
+    if (state.lap > 1 && (!state.best || el < state.best)) state.best = el;
+    state.lap++;
+    state.lapStart = performance.now();
+  }
+
+  /* --- place car --- */
+  const s = sampleTrack(car.t);
+  carGroup.position.set(
+    s.p.x + s.side.x * car.lat,
+    roadSurfaceY(car.t, car.lat),
+    s.p.z + s.side.z * car.lat
+  );
+  carGroup.rotation.y = Math.atan2(s.tan.x, s.tan.z);
+  car.lineLat = car.lat;
+
+  /* pitch follows the road's climb; the nose is local +Z, so a rising road
+     needs a negative rotation about X to lift the nose */
+  /* The road is a banked, climbing plane. The CHASSIS (carBody) takes the
+     road's own orientation - roll from the bank, pitch from the climb - so the
+     tyres stay planted on it. The dynamic weight-transfer lean and dive go to
+     the BODY only, so the car rocks over its wheels instead of lifting them
+     off the road. */
+  const roadPitch = -Math.atan(roadSlope(car.t));
+  const roadRoll = -bankAt(car.t);
+  const lean = THREE.MathUtils.clamp(-car.latAcc * 0.0055, -0.16, 0.16);
+  const pitch = THREE.MathUtils.clamp(-car.longAcc * 0.0075, -0.09, 0.09);
+  carBody.rotation.x += (roadPitch - carBody.rotation.x) * Math.min(1, dt * 7);
+  carBody.rotation.z += (roadRoll - carBody.rotation.z) * Math.min(1, dt * 6);
+  carLean.rotation.x += (pitch - carLean.rotation.x) * Math.min(1, dt * 7);
+  carLean.rotation.z += (lean - carLean.rotation.z) * Math.min(1, dt * 6);
+  if (carBodyPivot){
+    carBodyPivot.rotation.x += (pitch - carBodyPivot.rotation.x) * Math.min(1, dt * 7);
+    carBodyPivot.rotation.z += (lean - carBodyPivot.rotation.z) * Math.min(1, dt * 6);
+  }
+  carBody.rotation.y = THREE.MathUtils.clamp(-car.latV * 0.018, -0.08, 0.08);
+
+  car.wheelSpin += car.speed * dt * 1.4;
+  for (let i = 0; i < 4; i++) wheels[i].rotation.x = car.wheelSpin;
+  for (let i = 0; i < glbWheels.length; i++) glbWheels[i].rotation.x = car.wheelSpin;
+
+  if (state.trail){
+    trailPos[trailHead*3] = carGroup.position.x;
+    trailPos[trailHead*3+1] = carGroup.position.y + 0.5;
+    trailPos[trailHead*3+2] = carGroup.position.z;
+    trailHead = (trailHead + 1) % TRAIL_N;
+    for (let i = 0; i < TRAIL_N; i++){
+      const j = (trailHead + i) % TRAIL_N;
+      trailDraw[i*3] = trailPos[j*3];
+      trailDraw[i*3+1] = trailPos[j*3+1];
+      trailDraw[i*3+2] = trailPos[j*3+2];
+    }
+    trailGeo.attributes.position.needsUpdate = true;
+  }
+
+  sun.target.position.copy(carGroup.position);
+  sun.position.set(carGroup.position.x + 80, 120, carGroup.position.z + 40);
+  sky.position.copy(carGroup.position);
+  ageSkids(dt);
+}
+
+/* ================= camera ================= */
+const camTarget = new THREE.Vector3();
+const camWanted = new THREE.Vector3();
+const lookWanted = new THREE.Vector3();
+const camState = { fov: 60, roll: 0, pitch: 0 };
+
+function updateCamera(dt){
+  const yaw = carGroup.rotation.y;
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+
+  if (state.cam === 0){
+    const back = 10.5 + car.speed * 0.055;
+    camWanted.set(carGroup.position.x - fx*back, carGroup.position.y + 3.6 + car.speed*0.012, carGroup.position.z - fz*back);
+    lookWanted.set(carGroup.position.x + fx*14, carGroup.position.y + 1.4, carGroup.position.z + fz*14);
+  } else if (state.cam === 1){
+    const towers = 6;
+    const tt = ((Math.floor(car.t*towers) + 0.62) / towers) % 1;
+    const s = sampleTrack(tt);
+    const off = ROAD_W/2 + 26;
+    camWanted.set(s.p.x + s.side.x*off, s.p.y + 13.5, s.p.z + s.side.z*off);
+    lookWanted.copy(carGroup.position);
+  } else {
+    const tt = (car.t + 0.06) % 1;
+    const s = sampleTrack(tt);
+    camWanted.set(s.p.x + s.side.x*34, s.p.y + 46, s.p.z + s.side.z*34);
+    lookWanted.set(carGroup.position.x + fx*8, carGroup.position.y + 0.5, carGroup.position.z + fz*8);
+  }
+
+  const k = REDUCE_MOTION ? 1 : 1 - Math.exp(-dt * (state.cam === 2 ? 2.2 : 6.5));
+  camera.position.lerp(camWanted, k);
+  camTarget.lerp(lookWanted, k);
+  camera.lookAt(camTarget);
+
+  const wantFov = (state.cam === 1 ? 26 : state.cam === 2 ? 50 : 60) + Math.min(16, car.speed * 0.30);
+  camState.fov += (wantFov - camState.fov) * Math.min(1, dt * 3.5);
+  camera.fov = camState.fov;
+  camera.updateProjectionMatrix();
+
+  /* tightened response + tighter clamps so lane changes read as a lean, not a jolt */
+  const wantRoll = THREE.MathUtils.clamp(-car.latAcc * 0.0026, -0.055, 0.055);
+  const wantPitch = THREE.MathUtils.clamp(-car.longAcc * 0.0018, -0.032, 0.032);
+  camState.roll += (wantRoll - camState.roll) * Math.min(1, dt * 3);
+  camState.pitch += (wantPitch - camState.pitch) * Math.min(1, dt * 2.6);
+  camera.rotateZ(camState.roll);
+  camera.rotateX(camState.pitch);
+}
+
+/* ================= weather ================= */
+function updateWeather(dt){
+  const cp = camera.position;
+  if (state.weather === 1){
+    const a = rainGeo.attributes.position.array;
+    for (let i = 0; i < RAIN_N; i++){
+      const d = rainSpeed[i]*dt;
+      a[i*6] -= 5*dt; a[i*6+3] -= 5*dt;
+      a[i*6+1] -= d; a[i*6+4] -= d;
+      a[i*6+2] -= 2*dt; a[i*6+5] -= 2*dt;
+      if (a[i*6+1] < -1 || Math.abs(a[i*6]-cp.x) > 78 || Math.abs(a[i*6+2]-cp.z) > 78){
+        const x = cp.x + (Math.random()-0.5)*140;
+        const z = cp.z + (Math.random()-0.5)*140;
+        const y = 62 + Math.random()*26;
+        a[i*6]=x; a[i*6+3]=x-0.5;
+        a[i*6+1]=y; a[i*6+4]=y-2.6;
+        a[i*6+2]=z; a[i*6+5]=z;
+      }
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  } else if (state.weather === 2){
+    const a = snowGeo.attributes.position.array;
+    for (let i = 0; i < SNOW_N; i++){
+      a[i*3+1] -= snowSpeed[i]*dt;
+      a[i*3] += Math.sin(a[i*3+1]*0.12 + i)*dt*2.2;
+      a[i*3+2] += Math.cos(a[i*3+1]*0.1 + i)*dt*1.4;
+      if (a[i*3+1] < 0 || Math.abs(a[i*3]-cp.x) > 78 || Math.abs(a[i*3+2]-cp.z) > 78){
+        a[i*3] = cp.x + (Math.random()-0.5)*140;
+        a[i*3+1] = 58 + Math.random()*30;
+        a[i*3+2] = cp.z + (Math.random()-0.5)*140;
+      }
+    }
+    snowGeo.attributes.position.needsUpdate = true;
+  }
+}
+
+/* ================= hud ================= */
+const spdEl = document.getElementById('spd');
+const lapEl = document.getElementById('lap');
+const lapTimeEl = document.getElementById('lapTime');
+const fpsEl = document.getElementById('fps');
+const drawEl = document.getElementById('draw');
+function fmt(ms){
+  if (!ms || ms <= 0) return '0:00.0';
+  const m = Math.floor(ms/60000);
+  const s = (ms%60000)/1000;
+  return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+}
+let fpsAcc=0, fpsCount=0, fpsT=performance.now(), hudAcc=0;
+renderer.info.autoReset = false;
+
+let lastT = performance.now();
+let built = false;
+try {
+  updateCar(0.016);
+  updateCamera(1);
+  renderer.render(scene, camera);
+  built = true;
+  window.__cundiSceneReady = true;
+} catch (e){
+  showErr('first render: ' + e.message);
+  console.error(e);
+}
+
+function step(now){
+  requestAnimationFrame(step);
+  if (!built) return;
+  const dt = Math.min((now-lastT)/1000, 0.05);
+  lastT = now;
+  if (!state.paused){
+    updateCar(dt);
+    updateCamera(dt);
+    updateLamps(state.lampF);
+    updateWeather(dt);
+    engineSound();
+  }
+  renderer.render(scene, camera);
+  fpsAcc += dt; fpsCount++;
+  hudAcc += dt;
+  if (now - fpsT >= 500){
+    fpsEl.textContent = Math.round(fpsCount / Math.max(fpsAcc, 0.001));
+    drawEl.textContent = renderer.info.render.calls;
+    renderer.info.reset();
+    fpsAcc = 0; fpsCount = 0; fpsT = now;
+  }
+  if (hudAcc >= 0.1){
+    hudAcc = 0;
+    spdEl.textContent = Math.round(car.speed * 3.4);
+    lapEl.textContent = state.lap;
+    lapTimeEl.textContent = fmt(performance.now() - state.lapStart);
+    document.getElementById('act').textContent = (car.lat >= 0 ? '+' : '') + car.lat.toFixed(1) + 'm';
+    drawMinimap();
+  }
+}
+
+setTod(0);
+requestAnimationFrame(step);
+console.log('[cundi] nightdrive v4.1 · autonomous · Kenney CC0 car · trackLen=' + Math.round(trackLength));
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-11-25T16:56:30.200Z",
+  "base": "https://cundi.neocities.org",
+  "total_bytes": 7335041,
+  "pages": [
+    {
+      "route": "/test10",
+      "file": "shibuya-crossing.html",
+      "bytes": 1528179,
+      "sha256": "a52913c21e7fa0ed989e2ccf03e504915eb13bb2538cd8ca8711dde247b7796f"
+    },
+    {
+      "route": "/test5",
+      "file": "ruins-of-st-pauls.html",
+      "bytes": 815214,
+      "sha256": "6dcc76a3b51a12ad25af08da283950a7eb7fed0f05e78a177a336dffc84c54af"
+    },
+    {
+      "route": "/test8",
+      "file": "circular-parking.html",
+      "bytes": 926091,
+      "sha256": "becb7773c50f42e7d5349b894b20deb9a2f05cc925ff2b1e9ce8b18270ac71ea"
+    },
+    {
+      "route": "/test3",
+      "file": "under-the-viaduct.html",
+      "bytes": 1103479,
+      "sha256": "ac17444fef07475fe96362bde201dd64c63c746344bd745a84c5f1894447a7b8"
+    },
+    {
+      "route": "/julia",
+      "file": "julia-v3.html",
+      "bytes": 30877,
+      "sha256": "0000bc32e1077a2c83d465d71b593cb6c5d896179cdb994990ab144f758228b0"
+    },
+    {
+      "route": "/test6",
+      "file": "zenpond.html",
+      "bytes": 595271,
+      "sha256": "6fc772820957163bf81e6bb8525a56bf12d97cec0d2255b1d02b048288354562"
+    },
+    {
+      "route": "/test9",
+      "file": "night-drive.html",
+      "bytes": 83882,
+      "sha256": "b03a0ae9e8bab6d14a5334b341a072a0f907037416017fe7b43dd31b91bd31f8"
+    },
+    {
+      "route": "/test7",
+      "file": "yozakura.html",
+      "bytes": 118474,
+      "sha256": "e5918a45b4b33a29f1aa1da263e58a6f7e221d415c7a6951ac5fc55f2798ea67"
+    },
+    {
+      "route": "/test2",
+      "file": "impreza.html",
+      "bytes": 50207,
+      "sha256": "bcf94e3a90c70fde9a7ef872e2ccee5f996bac9fb7c8282af043b8e33def30ec"
+    },
+    {
+      "route": "/chanting",
+      "file": "cundi-dharani.html",
+      "bytes": 89017,
+      "sha256": "5b818295622c97df5f6b4ba26cdaf154bbffd812a327b99b7922b41e73176f27"
+    },
+    {
+      "route": "/test4",
+      "file": "kokomae-crossing.html",
+      "bytes": 1042729,
+      "sha256": "ddd429ae45a356635cbec9430921598bdc179bbf4c1db598df0ec7026bdb8adc"
+    },
+    {
+      "route": "/pixel-peaks",
+      "file": "pixel-peaks.html",
+      "bytes": 749179,
+      "sha256": "af5c09a34f4f2a6be5ab23d721a0623ff85306d268e9b08f88b37d5befece3bd"
+    },
+    {
+      "route": "/atv",
+      "file": "atv-01.html",
+      "bytes": 202442,
+      "sha256": "cac53c281609273fdbcdd9b6073c66fdf5fc7dfe944a462a9742cd0f4c504ea8"
+    }
+  ]
+}
