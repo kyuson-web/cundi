@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>cundi · chanting v1 testing</title>
+<meta name="description" content="A meditative mandala by cundi · five concentric rings breathe · click for a single chant · Tibetan drone + bell tones. Different from the Julia set at /test.">
+<meta name="keywords" content="mandala, chanting, drone, ambient, meditation, sacred geometry, cundi, neocities, vibe coding">
+<meta name="author" content="cundi">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#000000">
+<meta name="application-name" content="cundi">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://cundi.neocities.org/chanting">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cundi">
+<meta property="og:title" content="cundi · chanting v1 testing">
+<meta property="og:description" content="A meditative mandala — five rings breathe, click for a single chant.">
+<meta property="og:url" content="https://cundi.neocities.org/chanting">
+<meta property="og:image" content="https://cundi.neocities.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A meditative mandala of five concentric rings in amber and gold">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cundi · chanting v1 testing">
+<meta name="twitter:description" content="A meditative mandala — five rings breathe, click for a single chant.">
+<meta name="twitter:image" content="https://cundi.neocities.org/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "cundi",
+  "alternateName": "cundi.neocities.org",
+  "url": "https://cundi.neocities.org/",
+  "description": "Vibe-coded experimental webpage featuring interactive fractals, generative particles, meditative mandalas, and minimalist web aesthetics.",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "cundi",
+    "url": "https://cundi.neocities.org/"
+  }
+}
+</script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+  canvas{display:block;width:100vw;height:100vh;cursor:pointer}
+  .hdr{position:fixed;top:0;left:0;right:0;padding:clamp(20px,4vh,40px) clamp(20px,5vw,48px) clamp(24px,5vh,48px);pointer-events:none;z-index:10;background:linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.15) 80%,transparent 100%);color:#fff;user-select:none}
+  .hdr .title{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(40px,8vw,84px);line-height:.95;letter-spacing:-.025em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  .hdr .kicker{font:10px/1.5 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.28em;opacity:.75;margin-top:14px;text-indent:.28em}
+  .hdr .deck{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(13px,1.4vw,16px);opacity:.85;margin-top:10px;max-width:50ch;line-height:1.45}
+  .hud{position:fixed;bottom:0;left:0;right:0;padding:clamp(10px,2vh,16px) clamp(14px,3vw,20px);pointer-events:none;user-select:none;color:#fff;font:10px/1.6 ui-monospace,Menlo,monospace;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;background:linear-gradient(0deg,rgba(0,0,0,.7) 0%,transparent 100%);z-index:10}
+  .hud .left{opacity:.55;max-width:55%}
+  .hud .right{text-align:right}
+  .hud b{font-weight:600;opacity:.95}
+  .hud .dim{opacity:.5}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header class="hdr">
+  <div class="title">cundi</div>
+  <div class="kicker">chanting · v1 · testing</div>
+  <div class="deck">Five rings breathe. Click for a single chant.</div>
+</header>
+<div class="hud">
+  <div class="left">
+    <div>vibe coded by <b>cundi</b> · with <span aria-hidden="true">🥚</span></div>
+    <div class="dim" style="margin-top:4px">click · drag · space pause</div>
+  </div>
+  <div class="right">
+    <div>fps <b id="fps">--</b> · <span class="dim" id="chants">0 chants</span></div>
+  </div>
+</div>
+<script>
+(()=>{
+  const c=document.getElementById('c'),x=c.getContext('2d'),
+        fpsEl=document.getElementById('fps'),chantEl=document.getElementById('chants');
+  let W,H,paused=false,n=0,t0=performance.now(),chantCount=0,dragBoost=1;
+  const ripples=[];
+
+  // === Mandala rings ===
+  // Each ring: count, base radius (× minDim), phase, rotation speed, dot size, hue offset
+  const RING_TEMPLATES=[
+    {n:12, rr:.10, ph:0,   sp:.00030, sz:2.5, hue:40},
+    {n:18, rr:.16, ph:.5,  sp:-.0005, sz:2.0, hue:35},
+    {n:24, rr:.23, ph:1.0, sp:.0007,  sz:1.8, hue:45},
+    {n:30, rr:.31, ph:1.5, sp:-.0009, sz:1.5, hue:30},
+    {n:42, rr:.40, ph:2.0, sp:.0011,  sz:1.3, hue:50}
+  ];
+  let RINGS=[];
+
+  function buildRings(){
+    const m=Math.min(W,H);
+    RINGS=RING_TEMPLATES.map(t=>({...t,r:t.rr*m}));
+  }
+
+  // === Audio — drone + bell ===
+  let actx=null,masterGain=null;
+  const unlockAudio=()=>{
+    if(actx)return;
+    try{
+      actx=new(window.AudioContext||window.webkitAudioContext)();
+      masterGain=actx.createGain();masterGain.gain.value=0;masterGain.connect(actx.destination);
+      // Drone — Tibetan bowl: 60Hz root + 90Hz fifth + 120Hz octave
+      const droneBus=actx.createGain();droneBus.gain.value=1;droneBus.connect(masterGain);
+      [{f:60,t:'sine',g:.4},{f:90,t:'triangle',g:.25},{f:120,t:'triangle',g:.18}].forEach(({f,t,g})=>{
+        const o=actx.createOscillator();o.type=t;o.frequency.value=f;
+        const og=actx.createGain();og.gain.value=g;
+        o.connect(og).connect(droneBus);o.start();
+      });
+      // Breathing LFO — slow amplitude swell (~4s cycle)
+      const lfo=actx.createOscillator();lfo.frequency.value=.25;
+      const lfoG=actx.createGain();lfoG.gain.value=.04;
+      lfo.connect(lfoG).connect(masterGain.gain);lfo.start();
+      // Master fade-in
+      const t=actx.currentTime;
+      masterGain.gain.setValueAtTime(0,t);
+      masterGain.gain.linearRampToValueAtTime(.12,t+2);
+    }catch(e){console.warn('audio init failed',e)}
+  };
+  const playBell=(freq)=>{
+    if(!actx||!masterGain)return;
+    const t0=actx.currentTime;
+    // Harmonic stack — bell timbre
+    [{m:1,g:.3,d:1.6},{m:2.4,g:.12,d:1.2},{m:3.1,g:.06,d:.9},{m:4.7,g:.03,d:.7}].forEach(({m,g,d})=>{
+      const o=actx.createOscillator();o.type='sine';o.frequency.value=freq*m;
+      const og=actx.createGain();
+      og.gain.setValueAtTime(0,t0);
+      og.gain.linearRampToValueAtTime(g,t0+.005);
+      og.gain.exponentialRampToValueAtTime(.001,t0+d);
+      o.connect(og).connect(masterGain);
+      o.start(t0);o.stop(t0+d+.05);
+    });
+  };
+
+  // === Input ===
+  function emitChant(x0,y0){
+    ripples.push({x:x0,y:y0,age:0});
+    chantCount++;
+    chantEl.textContent=chantCount+' chant'+(chantCount===1?'':'s');
+    if(actx){
+      // Bell pitch influenced by click position (higher = right, range 200-400 Hz)
+      const nx=(x0/W-.5)*2; // -1..1
+      const freq=300+nx*120+Math.random()*40;
+      playBell(freq);
+    }
+  }
+  c.addEventListener('mousedown',e=>{unlockAudio();emitChant(e.clientX,e.clientY)});
+  let dragging=false,lastDragT=0;
+  c.addEventListener('mousedown',()=>dragging=true);
+  addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    const now=performance.now();
+    const dt=now-lastDragT;if(dt<=0){lastDragT=now;return}
+    const v=Math.hypot(e.movementX||0,e.movementY||0);
+    dragBoost=Math.min(3,dragBoost+v*0.0005);
+    lastDragT=now;
+  });
+  addEventListener('mouseup',()=>dragging=false);
+  c.addEventListener('touchstart',e=>{e.preventDefault();unlockAudio();const t=e.touches[0];emitChant(t.clientX,t.clientY);dragging=true;lastDragT=performance.now()},{passive:false});
+  c.addEventListener('touchmove',e=>{e.preventDefault();if(dragging&&e.touches.length){const t=e.touches[0];emitChant(t.clientX,t.clientY);const now=performance.now();dragBoost=Math.min(3,dragBoost+(now-lastDragT)*0.0005);lastDragT=now}},{passive:false});
+  addEventListener('touchend',()=>dragging=false);
+  addEventListener('keydown',e=>{
+    unlockAudio();
+    if(e.code==='Space'){e.preventDefault();paused=!paused}
+  });
+
+  function init(){
+    W=c.width=innerWidth;H=c.height=innerHeight;
+    buildRings();
+  }
+  addEventListener('resize',init);
+
+  function tick(now){
+    if(!paused){
+      // Strong fade — leaves soft trails behind rings
+      x.fillStyle='rgba(0,0,0,0.18)';
+      x.fillRect(0,0,W,H);
+
+      // Breathing — 0..1 over ~4s
+      const breath=Math.sin(now*.0015)*.5+.5;
+      const cxc=W/2,cyc=H/2;
+
+      // Mandala rings
+      for(let ri=0;ri<RINGS.length;ri++){
+        const ring=RINGS[ri];
+        const t=now*ring.sp*dragBoost;
+        for(let i=0;i<ring.n;i++){
+          const a=t+i*Math.PI*2/ring.n+ring.ph;
+          const px=cxc+Math.cos(a)*ring.r;
+          const py=cyc+Math.sin(a)*ring.r;
+          // Brightness pulses — different phase per dot
+          const dotPulse=Math.sin(a+now*.002)*.3+.7;
+          const l=35+breath*30*dotPulse;
+          x.fillStyle='hsl('+(ring.hue+i*1.5)+',75%,'+l+'%)';
+          x.beginPath();
+          x.arc(px,py,ring.sz,0,Math.PI*2);
+          x.fill();
+        }
+      }
+
+      // Central glowing core — radial gradient
+      const coreSize=Math.min(W,H)*.04;
+      const grad=x.createRadialGradient(cxc,cyc,0,cxc,cyc,coreSize);
+      const coreAlpha=.4+breath*.4;
+      grad.addColorStop(0,'rgba(255,220,140,'+coreAlpha+')');
+      grad.addColorStop(.4,'rgba(255,180,80,'+(coreAlpha*.4)+')');
+      grad.addColorStop(1,'rgba(255,100,0,0)');
+      x.fillStyle=grad;
+      x.fillRect(cxc-coreSize,cyc-coreSize,coreSize*2,coreSize*2);
+
+      // Ripples from clicks
+      for(let i=ripples.length-1;i>=0;i--){
+        const r=ripples[i];
+        r.age+=16;
+        const radius=r.age*.15;
+        const alpha=Math.max(0,1-r.age/4000);
+        if(alpha<=0){ripples.splice(i,1);continue}
+        x.strokeStyle='rgba(255,180,80,'+(alpha*.6)+')';
+        x.lineWidth=2;
+        x.beginPath();
+        x.arc(r.x,r.y,radius,0,Math.PI*2);
+        x.stroke();
+      }
+
+      // Decay drag boost
+      dragBoost=Math.max(1,dragBoost*.985);
+    }
+
+    n++;if(now-t0>=500){fpsEl.textContent=Math.round(n*1000/(now-t0));n=0;t0=now}
+    requestAnimationFrame(tick);
+  }
+
+  init();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

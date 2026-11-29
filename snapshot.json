@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-25T16:56:30.200Z",
+  "generated_at": "2026-11-29T08:22:44.140Z",
   "base": "https://cundi.neocities.org",
-  "total_bytes": 7335041,
+  "total_bytes": 7345781,
   "pages": [
     {
       "route": "/test10",
@@ -80,6 +80,13 @@
       "file": "atv-01.html",
       "bytes": 202442,
       "sha256": "cac53c281609273fdbcdd9b6073c66fdf5fc7dfe944a462a9742cd0f4c504ea8"
+    },
+    {
+      "route": "/test_v1_chanting",
+      "file": "chanting-v1.html",
+      "bytes": 10740,
+      "sha256": "3413f584c4deca900a9d6892743bb1360d3575829284dfe2d6ec218b90184e3c"
     }
-  ]
+  ],
+  "note": "chanting-v1 added 2026-11-29; earlier pages are the 2026-11-26 snapshot"
 }

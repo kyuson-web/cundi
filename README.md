@@ -46,6 +46,18 @@ it still runs.
 
 ---
 
+## Earlier version
+
+[![Chanting v1](previews/chanting-v1.webp)](https://cundi.neocities.org/test_v1_chanting)
+
+**[Chanting v1](https://cundi.neocities.org/test_v1_chanting)** — Canvas 2D + Web Audio, 10,740 B.
+
+The first pass at the chanting piece: five concentric rings breathe, and a click releases a single
+chant over a Tibetan drone and bell tones. Superseded by #10 above and kept because it behaves
+differently — its canonical URL points at `/chanting`, so it is not listed as a separate work.
+
+---
+
 ## How they are made
 
 - **One file per work.** three.js, shaders, textures, models and audio are inlined at build time.
@@ -60,7 +72,7 @@ it still runs.
 ## What is in this repository
 
 ```
-pages/       a copy of each work exactly as served on 2026-11-26
+pages/       a copy of each work exactly as served on 2026-11-26, plus chanting-v1 (2026-11-29)
 previews/    small webp stills used in this README
 snapshot.json  per-page byte count and sha256 at snapshot time
 ```
