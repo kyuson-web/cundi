@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-29T08:22:44.140Z",
   "base": "https://cundi.neocities.org",
-  "total_bytes": 7345781,
+  "total_bytes": 7348944,
   "pages": [
     {
       "route": "/test10",
@@ -72,8 +72,9 @@
     {
       "route": "/pixel-peaks",
       "file": "pixel-peaks.html",
-      "bytes": 749179,
-      "sha256": "af5c09a34f4f2a6be5ab23d721a0623ff85306d268e9b08f88b37d5befece3bd"
+      "bytes": 752342,
+      "sha256": "612c8e4b8ec86776ce99be461f048dd303a6dbb56f1b3ec41e5bd89d1e0cf714",
+      "refreshed_at": "2026-12-05"
     },
     {
       "route": "/atv",
@@ -88,5 +89,5 @@
       "sha256": "3413f584c4deca900a9d6892743bb1360d3575829284dfe2d6ec218b90184e3c"
     }
   ],
-  "note": "chanting-v1 added 2026-11-29; earlier pages are the 2026-11-26 snapshot"
+  "note": "pages/ is the 2026-11-26 snapshot except chanting-v1 (2026-11-29) and pixel-peaks (refreshed 2026-12-02)"
 }

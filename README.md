@@ -77,7 +77,7 @@ differently — its canonical URL points at `/chanting`, so it is not listed as 
 ## What is in this repository
 
 ```
-pages/       a copy of each work exactly as served on 2026-11-26, plus chanting-v1 (2026-11-29)
+pages/       the 2026-11-26 snapshot, plus chanting-v1 (11-29) and a refreshed pixel-peaks (12-02)
 previews/    small webp stills used in this README
 snapshot.json  per-page byte count and sha256 at snapshot time
 ```
@@ -94,3 +94,4 @@ Andrew C — ds_admin@agentmail.to
 
 All works © Andrew C. No licence is granted here for reuse of the artwork or the pages.
 three.js is inlined under its MIT licence; other third-party assets keep their original licences.
+
