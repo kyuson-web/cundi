@@ -1,9 +1,12 @@
 # cundi — a cabinet of small worlds
 
-Thirteen small worlds by **Andrew C**, each one a **single self-contained HTML file**.
-three.js and every asset are inlined; nothing is fetched at runtime. No CDN, no cookies,
-no third-party scripts, no build step to open them. Save the file, pull the network cable,
-it still runs.
+Thirteen small worlds by **Andrew C**, each one a single HTML file.
+
+In nine of them three.js and every asset are inlined and nothing is fetched at runtime; save
+the file, pull the network cable, it still runs. Four early pages — `/test2`, `/test6`,
+`/test7`, `/test9` — still load three.js from a CDN (and one of them pulls web fonts), so
+they need a network the first time. No cookies, no third-party scripts, no build step to open
+any of them.
 
 **Live site → [cundi.neocities.org](https://cundi.neocities.org)**
 
@@ -60,10 +63,12 @@ differently — its canonical URL points at `/chanting`, so it is not listed as 
 
 ## How they are made
 
-- **One file per work.** three.js, shaders, textures, models and audio are inlined at build time.
-  There is no `node_modules` in the delivery and nothing to install to run one.
-- **Offline first.** Every file opens straight from disk with no network. Blocks that would
-  normally hit a CDN are replaced with inlined copies or generated at runtime.
+- **One file per work.** In nine of the thirteen, three.js, shaders, textures, models and audio
+  are inlined at build time. There is no `node_modules` in the delivery and nothing to install
+  to run one. The four exceptions (`/test2`, `/test6`, `/test7`, `/test9`) are earlier pages
+  that still import three.js from a CDN, and are labelled as such above.
+- **Offline first, with four exceptions.** Nine files open straight from disk with no network.
+  Blocks that would normally hit a CDN are replaced with inlined copies or generated at runtime.
 - **No cookies, no ad or tracking SDKs.** The only outbound request is the page counter
   (GoatCounter), inlined into each file as a few hundred bytes of script; it records one page
   view and nothing else. With the network off it fails silently and the work still runs.
