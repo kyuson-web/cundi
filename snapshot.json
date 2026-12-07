@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-29T08:22:44.140Z",
   "base": "https://cundi.neocities.org",
-  "total_bytes": 7348944,
+  "total_bytes": 10379288,
   "pages": [
     {
       "route": "/test10",
@@ -36,26 +36,30 @@
     {
       "route": "/test6",
       "file": "zenpond.html",
-      "bytes": 595271,
-      "sha256": "6fc772820957163bf81e6bb8525a56bf12d97cec0d2255b1d02b048288354562"
+      "bytes": 1315593,
+      "sha256": "ae293c3255f2eaed038d9e13e96db7203b579abedf15109f983caf8d1c1935c5",
+      "refreshed_at": "2026-12-07"
     },
     {
       "route": "/test9",
       "file": "night-drive.html",
-      "bytes": 83882,
-      "sha256": "b03a0ae9e8bab6d14a5334b341a072a0f907037416017fe7b43dd31b91bd31f8"
+      "bytes": 854334,
+      "sha256": "aab8648bad636104af9d45128e77d3e913f5eda6d0c91e7e823241efc3764176",
+      "refreshed_at": "2026-12-07"
     },
     {
       "route": "/test7",
       "file": "yozakura.html",
-      "bytes": 118474,
-      "sha256": "e5918a45b4b33a29f1aa1da263e58a6f7e221d415c7a6951ac5fc55f2798ea67"
+      "bytes": 887881,
+      "sha256": "2fbf1edeb1a4c38bdcffcc36ebadf7022b043905caf3ae504eba4c983fba6f10",
+      "refreshed_at": "2026-12-07"
     },
     {
       "route": "/test2",
       "file": "impreza.html",
-      "bytes": 50207,
-      "sha256": "bcf94e3a90c70fde9a7ef872e2ccee5f996bac9fb7c8282af043b8e33def30ec"
+      "bytes": 820370,
+      "sha256": "abcec2fb2be428b637ccdee801caf67f1d5eede3a9b0e2552565c9f9820b9839",
+      "refreshed_at": "2026-12-07"
     },
     {
       "route": "/chanting",
@@ -89,5 +93,5 @@
       "sha256": "3413f584c4deca900a9d6892743bb1360d3575829284dfe2d6ec218b90184e3c"
     }
   ],
-  "note": "pages/ is the 2026-11-26 snapshot except chanting-v1 (2026-11-29) and pixel-peaks (refreshed 2026-12-02)"
+  "note": "pages/ is the 2026-11-26 snapshot; chanting-v1 (11-29), pixel-peaks (12-02) and test2/test6/test7/test9 (12-07, three.js inlined) are refreshed copies"
 }

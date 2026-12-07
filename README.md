@@ -2,11 +2,11 @@
 
 Thirteen small worlds by **Andrew C**, each one a single HTML file.
 
-In nine of them three.js and every asset are inlined and nothing is fetched at runtime; save
-the file, pull the network cable, it still runs. Four early pages — `/test2`, `/test6`,
-`/test7`, `/test9` — still load three.js from a CDN (and one of them pulls web fonts), so
-they need a network the first time. No cookies, no third-party scripts, no build step to open
-any of them.
+three.js is inlined in all thirteen, and there are no third-party scripts or fonts. Nine of
+them fetch nothing at all: save the file, pull the network cable, they still run. Four still
+reach the network for their own material — `/test2`, `/test7` and `/test9` load their own
+`.glb` models, and `/test6` and `/test9` stream a soundtrack from archive.org. No cookies,
+no tracking, no build step to open any of them.
 
 **Live site → [cundi.neocities.org](https://cundi.neocities.org)**
 
@@ -63,12 +63,12 @@ differently — its canonical URL points at `/chanting`, so it is not listed as 
 
 ## How they are made
 
-- **One file per work.** In nine of the thirteen, three.js, shaders, textures, models and audio
-  are inlined at build time. There is no `node_modules` in the delivery and nothing to install
-  to run one. The four exceptions (`/test2`, `/test6`, `/test7`, `/test9`) are earlier pages
-  that still import three.js from a CDN, and are labelled as such above.
+- **One file per work.** three.js is inlined in all thirteen, along with shaders, textures and
+  audio where they are generated. There is no `node_modules` in the delivery and nothing to
+  install to run one.
 - **Offline first, with four exceptions.** Nine files open straight from disk with no network.
-  Blocks that would normally hit a CDN are replaced with inlined copies or generated at runtime.
+  The other four fetch their own models, and two of those stream a soundtrack from archive.org;
+  those pages say so on screen.
 - **No cookies, no ad or tracking SDKs.** The only outbound request is the page counter
   (GoatCounter), inlined into each file as a few hundred bytes of script; it records one page
   view and nothing else. With the network off it fails silently and the work still runs.
@@ -94,4 +94,5 @@ Andrew C — ds_admin@agentmail.to
 
 All works © Andrew C. No licence is granted here for reuse of the artwork or the pages.
 three.js is inlined under its MIT licence; other third-party assets keep their original licences.
+
 
