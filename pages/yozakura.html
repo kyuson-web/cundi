@@ -4580,6 +4580,22 @@ void main() {
  */
 
 </script>
+<script id="__modelShim">
+(function () {
+  var L = window.__GLTFLoader;
+  if (!L) return;
+  var loadAsync = L.prototype.loadAsync;
+  var load = L.prototype.load;
+  L.prototype.loadAsync = function (url) {
+    if (/joker_persona/i.test(String(url))) return Promise.reject(new Error('model not deployed: ' + url));
+    return loadAsync.apply(this, arguments);
+  };
+  L.prototype.load = function (url) {
+    if (/morgana_persona/i.test(String(url))) return;
+    return load.apply(this, arguments);
+  };
+})();
+</script>
 <script type="module">
 const THREE = window.__THREE;
 const EffectComposer = window.__EffectComposer;

@@ -2,10 +2,10 @@
 
 Thirteen small worlds by **Andrew C**, each one a single HTML file.
 
-three.js is inlined in all thirteen, and there are no third-party scripts or fonts. Nine of
-them fetch nothing at all: save the file, pull the network cable, they still run. Four still
-reach the network for their own material — `/test2`, `/test7` and `/test9` load their own
-`.glb` models, and `/test6` and `/test9` stream a soundtrack from archive.org. No cookies,
+three.js is inlined in all thirteen, and there are no third-party scripts or fonts. Ten of
+them fetch nothing at all: save the file, pull the network cable, they still run. Three still
+reach the network for their own material — `/test2` and `/test9` load their own `.glb`
+models, and `/test6` and `/test9` stream a soundtrack from archive.org. No cookies,
 no tracking, no build step to open any of them.
 
 **Live site → [cundi.neocities.org](https://cundi.neocities.org)**
@@ -66,9 +66,9 @@ differently — its canonical URL points at `/chanting`, so it is not listed as 
 - **One file per work.** three.js is inlined in all thirteen, along with shaders, textures and
   audio where they are generated. There is no `node_modules` in the delivery and nothing to
   install to run one.
-- **Offline first, with four exceptions.** Nine files open straight from disk with no network.
-  The other four fetch their own models, and two of those stream a soundtrack from archive.org;
-  those pages say so on screen.
+- **Offline first, with three exceptions.** Ten files open straight from disk with no network.
+  Two fetch their own models, and two stream a soundtrack from archive.org; those pages say so
+  on screen.
 - **No cookies, no ad or tracking SDKs.** The only outbound request is the page counter
   (GoatCounter), inlined into each file as a few hundred bytes of script; it records one page
   view and nothing else. With the network off it fails silently and the work still runs.
@@ -77,7 +77,7 @@ differently — its canonical URL points at `/chanting`, so it is not listed as 
 ## What is in this repository
 
 ```
-pages/       the 2026-11-26 snapshot, plus chanting-v1 (11-29) and a refreshed pixel-peaks (12-02)
+pages/       the 2026-11-26 snapshot; chanting-v1 (11-29), pixel-peaks (12-02) and four inlined pages (12-07/08) refreshed
 previews/    small webp stills used in this README
 snapshot.json  per-page byte count and sha256 at snapshot time
 ```
@@ -94,5 +94,6 @@ Andrew C — ds_admin@agentmail.to
 
 All works © Andrew C. No licence is granted here for reuse of the artwork or the pages.
 three.js is inlined under its MIT licence; other third-party assets keep their original licences.
+
 
 

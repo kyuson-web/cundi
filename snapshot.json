@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-29T08:22:44.140Z",
   "base": "https://cundi.neocities.org",
-  "total_bytes": 10379288,
+  "total_bytes": 10379804,
   "pages": [
     {
       "route": "/test10",
@@ -50,9 +50,9 @@
     {
       "route": "/test7",
       "file": "yozakura.html",
-      "bytes": 887881,
-      "sha256": "2fbf1edeb1a4c38bdcffcc36ebadf7022b043905caf3ae504eba4c983fba6f10",
-      "refreshed_at": "2026-12-07"
+      "bytes": 888397,
+      "sha256": "8317a5166ac61bc0298e80e351830f79d0dabc8d543ebc5d12c359af33b9325c",
+      "refreshed_at": "2026-12-08"
     },
     {
       "route": "/test2",
