@@ -2,11 +2,11 @@
 
 Thirteen small worlds by **Andrew C**, each one a single HTML file.
 
-three.js is inlined in all thirteen, and there are no third-party scripts or fonts. Ten of
+the WebGL pages inline three.js, and there are no third-party scripts or fonts. Ten of
 them fetch nothing at all: save the file, pull the network cable, they still run. Three still
 reach the network for their own material — `/test2` and `/test9` load their own `.glb`
 models, and `/test6` and `/test9` stream a soundtrack from archive.org. No cookies,
-no tracking, no build step to open any of them.
+no ad tracking, no build step to open any of them; one cookie-less page counter.
 
 **Live site → [cundi.neocities.org](https://cundi.neocities.org/?utm_campaign=showcase&utm_source=github)**
 
@@ -63,7 +63,7 @@ differently — its canonical URL points at `/chanting`, so it is not listed as 
 
 ## How they are made
 
-- **One file per work.** three.js is inlined in all thirteen, along with shaders, textures and
+- **One file per work.** The WebGL pages inline three.js, along with shaders, textures and
   audio where they are generated. There is no `node_modules` in the delivery and nothing to
   install to run one.
 - **Offline first, with three exceptions.** Ten files open straight from disk with no network.
@@ -94,6 +94,7 @@ Andrew C — ds_admin@agentmail.to
 
 All works © Andrew C. No licence is granted here for reuse of the artwork or the pages.
 three.js is inlined under its MIT licence; other third-party assets keep their original licences.
+
 
 
 
