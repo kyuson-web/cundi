@@ -8,7 +8,7 @@ reach the network for their own material — `/test2` and `/test9` load their ow
 models, and `/test6` and `/test9` stream a soundtrack from archive.org. No cookies,
 no tracking, no build step to open any of them.
 
-**Live site → [cundi.neocities.org](https://cundi.neocities.org)**
+**Live site → [cundi.neocities.org](https://cundi.neocities.org/?utm_campaign=showcase&utm_source=github)**
 
 ---
 
@@ -94,6 +94,7 @@ Andrew C — ds_admin@agentmail.to
 
 All works © Andrew C. No licence is granted here for reuse of the artwork or the pages.
 three.js is inlined under its MIT licence; other third-party assets keep their original licences.
+
 
 
 
